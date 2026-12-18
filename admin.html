@@ -1,0 +1,2109 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>医考巴巴管理平台</title>
+<style>
+  :root{
+    --blue:#337ab7; --blue-hover:#2e6da4; --el-blue:#409eff;
+    --danger:#f56c6c; --warning:#e6a23c; --success:#67c23a;
+    --border:#dcdfe6; --border-light:#ebeef5; --border-lighter:#f2f6fc;
+    --text:#606266; --text-dark:#303133; --muted:#909399; --placeholder:#c0c4cc;
+    --sidebar-w:200px; --head-h:70px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;}
+  body{
+    font-family:"PingFang SC","Helvetica Neue",Helvetica,"Microsoft YaHei",Arial,STHeiTi,sans-serif;
+    font-size:14px;color:var(--text-dark);background:#f0f0f0;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input,textarea{font-family:inherit;}
+  ul{margin:0;padding:0;list-style:none;}
+  .ico{width:16px;height:16px;display:inline-block;vertical-align:middle;flex:none;}
+  .ico svg{width:100%;height:100%;display:block;}
+  ::-webkit-scrollbar{width:7px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:#c8cbd0;border-radius:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+
+  /* ===== 顶栏 ===== */
+  .header{
+    position:fixed;left:0;right:0;top:0;height:var(--head-h);z-index:100;
+    background:var(--blue);color:#fff;display:flex;align-items:center;
+  }
+  .collapse-btn{width:58px;height:var(--head-h);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;color:#fff;}
+  .collapse-btn svg{width:20px;height:20px;}
+  .collapse-btn:hover{background:rgba(255,255,255,.08);}
+  .logo{font-size:22px;font-weight:400;letter-spacing:.5px;white-space:nowrap;user-select:none;}
+  .header-right{margin-left:auto;display:flex;align-items:center;gap:20px;padding-right:24px;height:100%;}
+  .hdr-ico{width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:#fff;cursor:pointer;border-radius:4px;}
+  .hdr-ico:hover{background:rgba(255,255,255,.1);}
+  .hdr-ico svg{width:20px;height:20px;}
+  .user-avator{font-size:28px;line-height:1;display:flex;align-items:center;color:#fff;}
+  .user-avator svg{width:28px;height:28px;}
+  .user-caret{width:12px;height:12px;color:#fff;}
+
+  /* ===== 侧栏 ===== */
+  .sidebar{
+    position:fixed;left:0;top:var(--head-h);bottom:0;width:var(--sidebar-w);
+    background:#e4e7ea;overflow-y:auto;overflow-x:hidden;z-index:90;
+    transition:width .2s ease;padding-bottom:20px;
+  }
+  .sidebar::-webkit-scrollbar{width:0;}
+  .menu-item{position:relative;}
+  .menu-title{
+    display:flex;align-items:center;height:54px;padding:0 16px 0 20px;cursor:pointer;
+    color:#3d4652;font-size:14px;white-space:nowrap;gap:10px;user-select:none;
+  }
+  .menu-title:hover{background:rgba(51,122,183,.08);color:var(--blue);}
+  .menu-title .ico{color:var(--blue);width:17px;height:17px;}
+  .menu-title .label{flex:1;overflow:hidden;text-overflow:ellipsis;}
+  .menu-title .arrow{width:12px;height:12px;color:#8b96a3;transition:transform .2s;}
+  .menu-item.open > .menu-title .arrow{transform:rotate(90deg);}
+  .menu-item.open > .menu-title{background:rgba(51,122,183,.08);color:var(--blue);}
+  .submenu{display:none;background:#d9dee3;}
+  .menu-item.open > .submenu{display:block;}
+  .submenu .menu-item .menu-title{height:46px;padding-left:47px;font-size:13px;color:#4a5563;}
+  .submenu .menu-item .menu-title:hover{background:rgba(51,122,183,.1);color:var(--blue);}
+  .submenu .menu-item .menu-title.active{color:var(--blue);font-weight:600;background:rgba(51,122,183,.12);}
+  .submenu .submenu{background:#d2d8de;}
+  .submenu .submenu .menu-title{padding-left:72px;font-size:12.5px;}
+  .submenu .submenu .menu-title.active{color:#fff;background:var(--blue);}
+  .sidebar.collapsed{width:64px;}
+  .sidebar.collapsed .menu-title{padding:0;justify-content:center;}
+  .sidebar.collapsed .menu-title .label,
+  .sidebar.collapsed .menu-title .arrow,
+  .sidebar.collapsed .submenu{display:none;}
+  .sidebar.collapsed .menu-item > .flyout{display:none;}
+  .sidebar.collapsed .menu-item > .flyout.show{display:block;}
+  .flyout{display:none;position:fixed;left:64px;top:70px;min-width:190px;background:#e4e7ea;box-shadow:2px 2px 8px rgba(0,0,0,.15);z-index:200;padding:4px 0;}
+  .flyout .flyout-title{padding:10px 16px;font-size:13px;color:var(--blue);font-weight:600;cursor:default;}
+  .flyout .flyout-item{padding:9px 16px 9px 28px;font-size:13px;color:#4a5563;cursor:pointer;white-space:nowrap;}
+  .flyout .flyout-item:hover{background:rgba(51,122,183,.12);color:var(--blue);}
+
+  /* ===== 内容 ===== */
+  .content-box{
+    position:absolute;left:var(--sidebar-w);right:0;top:var(--head-h);bottom:0;overflow:auto;
+    background:#f0f0f0;transition:left .2s ease;
+  }
+  .content-box.collapsed{left:64px;}
+  .tags{
+    height:30px;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;align-items:center;
+    padding:0 10px 0 6px;gap:8px;position:sticky;top:0;z-index:80;
+  }
+  .tags-list{display:flex;align-items:center;flex:1;min-width:0;overflow:hidden;}
+  .tags-li{
+    display:inline-flex;align-items:center;height:23px;line-height:23px;margin:3px 5px 2px 3px;
+    padding:0 5px 0 12px;font-size:12px;color:#495060;background:#fff;border:1px solid #d8dce5;
+    border-radius:3px;cursor:pointer;white-space:nowrap;
+  }
+  .tags-li.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .tags-li-title{cursor:pointer;}
+  .tags-li-icon{margin-left:5px;width:14px;height:14px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:inherit;}
+  .tags-li-icon:hover{background:rgba(0,0,0,.12);}
+  .tags-li.active .tags-li-icon:hover{background:rgba(255,255,255,.25);}
+  .tags-right{display:flex;align-items:center;gap:8px;flex:none;}
+  .tags-option-btn{
+    height:25px;padding:0 10px;border-radius:3px;background:var(--blue);color:#fff;font-size:12px;
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:none;white-space:nowrap;
+  }
+  .tags-option-btn svg{width:10px;height:10px;}
+  .tags-menu-pop{
+    position:absolute;right:10px;top:28px;background:#fff;border:1px solid #ebeef5;border-radius:3px;
+    box-shadow:0 2px 12px rgba(0,0,0,.12);padding:4px 0;font-size:12px;color:#606266;display:none;z-index:300;
+  }
+  .tags-menu-pop.show{display:block;}
+  .tags-menu-pop div{padding:6px 16px;cursor:pointer;white-space:nowrap;}
+  .tags-menu-pop div:hover{background:#ecf5ff;color:var(--el-blue);}
+
+  .content{padding:20px;min-width:0;}
+  .crumbs{margin-bottom:16px;padding-left:4px;}
+  .el-breadcrumb{font-size:14px;color:var(--text);line-height:1;display:flex;align-items:center;flex-wrap:wrap;}
+  .el-breadcrumb__item{display:inline-flex;align-items:center;}
+  .el-breadcrumb__inner{display:inline-flex;align-items:center;gap:4px;color:var(--text);}
+  .el-breadcrumb__inner .ico{width:13px;height:13px;color:#909399;}
+  .el-breadcrumb__separator{margin:0 8px;color:#c0c4cc;}
+  .el-breadcrumb__item.current .el-breadcrumb__inner{color:#20a0ff;}
+
+  .container{background:#fff;border-radius:5px;padding:30px;min-height:620px;position:relative;}
+
+  /* ===== 表单控件（Element 风格） ===== */
+  .el-input,.el-select{position:relative;display:inline-block;width:100%;vertical-align:middle;}
+  .el-input input,.el-select .sel-input{
+    width:100%;height:32px;border:1px solid var(--border);border-radius:4px;padding:0 12px;
+    font-size:13px;color:var(--text);outline:none;background:#fff;transition:border-color .15s;
+  }
+  .el-input input::placeholder,.el-select .sel-input::placeholder{color:var(--placeholder);}
+  .el-input input:focus,.el-select .sel-input:focus{border-color:var(--el-blue);}
+  .el-input--small input{height:32px;}
+  .sel-input{cursor:pointer;padding-right:28px !important;text-overflow:ellipsis;}
+  .sel-caret{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:12px;height:12px;color:#c0c4cc;pointer-events:none;transition:transform .15s;}
+  .el-select.open .sel-caret{transform:translateY(-50%) rotate(180deg);}
+  .sel-menu{
+    display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #e4e7ed;
+    border-radius:4px;box-shadow:0 2px 12px 0 rgba(0,0,0,.1);z-index:1200;max-height:250px;overflow-y:auto;padding:4px 0;
+  }
+  .el-select.open .sel-menu{display:block;}
+  .sel-option{height:30px;line-height:30px;padding:0 16px;font-size:13px;color:var(--text);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sel-option:hover{background:#f5f7fa;}
+  .sel-option.selected{color:var(--el-blue);font-weight:600;}
+  .el-select.disabled .sel-input{background:#f5f7fa;border-color:#e4e7ed;color:#c0c4cc;cursor:not-allowed;}
+
+  .el-button{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 14px;
+    border-radius:3px;font-size:12px;font-weight:500;line-height:1;cursor:pointer;border:1px solid var(--border);
+    background:#fff;color:var(--text);white-space:nowrap;outline:none;transition:all .12s;user-select:none;
+  }
+  .el-button .ico{width:12px;height:12px;}
+  .el-button:hover{opacity:.9;}
+  .el-button--primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .el-button--danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .el-button--warning{background:var(--warning);border-color:var(--warning);color:#fff;}
+  .el-button--plain-danger{background:#fef0f0;border-color:#fbc4c4;color:var(--danger);}
+  .el-button--plain-danger:hover{background:var(--danger);border-color:var(--danger);color:#fff;}
+  .el-button--plain-blue{background:#ecf5ff;border-color:#b3d8ff;color:var(--el-blue);}
+  .el-button--plain-blue:hover{background:var(--el-blue);border-color:var(--el-blue);color:#fff;}
+  .el-button--small{height:32px;}
+  .el-button + .el-button{margin-left:0;}
+
+  /* ===== 筛选区 ===== */
+  .handle-box{margin-bottom:8px;}
+  .filter-row{display:flex;flex-wrap:wrap;margin:0 -10px 18px;}
+  .fcol{flex:0 0 12.5%;max-width:12.5%;padding:0 10px;margin-bottom:0;}
+  .fcol-wide{flex:0 0 25%;max-width:25%;padding:0 10px;}
+  .handle-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 4px;padding:0 10px;}
+  .library-page .filter-row{margin-bottom:18px;}
+  .lib-actions{display:flex;gap:10px;align-items:center;margin:0 0 20px;flex-wrap:wrap;}
+
+  /* ===== 表格 ===== */
+  .table-scroll{width:100%;overflow-x:auto;border:1px solid var(--border-light);position:relative;}
+  .el-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;color:var(--text);}
+  .el-table th,.el-table td{border-right:1px solid var(--border-light);border-bottom:1px solid var(--border-light);padding:10px 8px;text-align:center;vertical-align:middle;}
+  .el-table th:last-child,.el-table td:last-child{border-right:none;}
+  .el-table tr:last-child td{border-bottom:none;}
+  .el-table thead th{background:#fff;color:var(--muted);font-weight:700;font-size:12px;height:56px;white-space:nowrap;}
+  .el-table tbody tr{background:#fff;}
+  .el-table tbody tr:hover{background:#f5f7fa;}
+  .el-table tbody td{line-height:1.7;word-break:break-word;}
+  .el-table .th-wrap{display:inline-block;max-width:100%;white-space:normal;line-height:1.5;}
+  .cell-sub{color:var(--text);font-size:12px;line-height:1.6;}
+  .cell-gray{color:#a0a4ab;}
+  .pkg-cell .pid{display:block;color:var(--text);}
+  .pkg-cell .pname{display:block;color:var(--text);}
+  .vidline{display:block;color:var(--text);word-break:break-all;}
+  .time-cell div{line-height:1.7;}
+  .op-cell{
+    position:sticky;right:0;background:#fff;box-shadow:-4px 0 8px rgba(0,0,0,.04);z-index:2;
+    border-left:1px solid var(--border-light) !important;
+  }
+  .el-table tbody tr:hover .op-cell{background:#f5f7fa;}
+  .op-cell.thead-op{z-index:3;box-shadow:-4px 0 8px rgba(0,0,0,.04);}
+  .pkg-op{background:#fff;}
+  .op-btns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;}
+  .op-btns .el-button{padding:0 12px;height:32px;}
+  .op-btns.col{flex-direction:column;}
+  .empty-row td{height:120px;color:var(--muted);font-size:13px;}
+
+  /* ===== 分页 ===== */
+  .pagination{margin-top:22px;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--text);}
+  .pagination .pg-btn{min-width:28px;height:28px;padding:0 6px;border:none;border-radius:2px;background:#f4f4f5;color:var(--text);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+  .pagination .pg-btn.active{background:var(--el-blue);color:#fff;font-weight:600;}
+  .pagination .pg-btn:disabled{color:#c0c4cc;cursor:not-allowed;}
+  .pagination .pg-ellipsis{min-width:24px;text-align:center;color:#606266;cursor:default;background:transparent;padding:0;}
+  .pagination .pg-jump{display:inline-flex;align-items:center;gap:6px;margin-left:6px;}
+  .pagination .pg-jump input{width:46px;height:28px;border:1px solid var(--border);border-radius:3px;text-align:center;font-size:13px;color:var(--text);outline:none;}
+  .pagination .pg-total{margin-left:4px;}
+  .pagination .pg-size{width:96px;margin-left:6px;}
+  .pagination .pg-size .sel-input{height:28px;font-size:12px;padding:0 24px 0 8px !important;}
+
+  /* ===== 音视频库 tabs ===== */
+  .el-tabs{margin-top:4px;}
+  .el-tabs__header{margin:0 0 18px;}
+  .el-tabs__nav{border-bottom:1px solid #e4e7ed;display:flex;gap:4px;}
+  .el-tabs__item{height:40px;line-height:40px;padding:0 20px;font-size:14px;color:#303133;cursor:pointer;position:relative;white-space:nowrap;}
+  .el-tabs__item:hover{color:var(--el-blue);}
+  .el-tabs__item.is-active{color:var(--el-blue);font-weight:500;}
+  .el-tabs__item.is-active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--el-blue);}
+  .el-tab-pane{display:none;}
+  .el-tab-pane.active{display:block;}
+
+  .check-cell{width:48px;}
+  .chk{
+    width:14px;height:14px;border:1px solid #dcdfe6;border-radius:2px;background:#fff;display:inline-block;
+    vertical-align:middle;cursor:pointer;position:relative;transition:all .1s;
+  }
+  .chk.checked{background:var(--el-blue);border-color:var(--el-blue);}
+  .chk.checked::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);}
+  .chk.disabled{background:#edf2fc;border-color:#dcdfe6;cursor:not-allowed;}
+  .select-confirm{margin-top:18px;display:flex;justify-content:flex-start;}
+
+  /* ===== 弹窗 ===== */
+  .dialog-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;display:flex;align-items:flex-start;justify-content:center;
+    overflow-y:auto;padding:60px 20px;
+  }
+  .el-dialog{background:#fff;border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.18);width:480px;max-width:calc(100vw - 40px);position:relative;flex:none;}
+  .el-dialog__header{padding:20px 20px 10px;}
+  .el-dialog__title{font-size:18px;color:var(--text-dark);line-height:24px;font-weight:400;}
+  .el-dialog__headerbtn{position:absolute;top:18px;right:20px;width:24px;height:24px;border:none;background:transparent;color:var(--muted);font-size:20px;line-height:20px;cursor:pointer;padding:0;}
+  .el-dialog__headerbtn:hover{color:var(--el-blue);}
+  .el-dialog__body{padding:24px 20px 10px;font-size:14px;color:var(--text);}
+  .el-dialog__footer{padding:10px 20px 20px;display:flex;justify-content:flex-end;gap:10px;}
+  .el-dialog .el-button{height:32px;min-width:56px;padding:0 15px;font-size:12px;}
+
+  .el-form-item{display:flex;align-items:flex-start;margin-bottom:18px;}
+  .el-form-item__label{width:128px;flex:none;text-align:right;padding-right:12px;line-height:40px;font-size:14px;color:var(--text);}
+  .el-form-item__label.req::before{content:"*";color:var(--danger);margin-right:4px;}
+  .el-form-item__content{flex:1;min-width:0;}
+  .el-form-item__content .el-input input,.el-form-item__content .el-select .sel-input{height:40px;font-size:14px;padding:0 15px;}
+  .el-form-item__content .el-select .sel-input{padding-right:30px !important;}
+  .el-form-item__content .el-input input:disabled{background:#f5f7fa;border-color:#e4e7ed;color:#c0c4cc;}
+  .el-form-item .hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px;}
+  .form-readonly{line-height:40px;font-size:14px;color:var(--text);}
+  textarea.el-textarea{width:100%;min-height:80px;border:1px solid var(--border);border-radius:4px;padding:10px 15px;font-size:14px;color:var(--text);outline:none;resize:vertical;line-height:1.5;font-family:inherit;}
+  textarea.el-textarea::placeholder{color:var(--placeholder);}
+  textarea.el-textarea:focus{border-color:var(--el-blue);}
+  .radio-group{display:flex;align-items:center;gap:26px;min-height:40px;padding-left:4px;flex-wrap:wrap;}
+  .el-radio{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;color:var(--text);user-select:none;}
+  .el-radio input{display:none;}
+  .el-radio .dot{width:14px;height:14px;border-radius:50%;border:1px solid var(--border);background:#fff;position:relative;flex:none;display:inline-block;}
+  .el-radio input:checked + .dot{border-color:var(--el-blue);background:var(--el-blue);}
+  .el-radio input:checked + .dot::after{content:"";position:absolute;left:3.5px;top:3.5px;width:5px;height:5px;border-radius:50%;background:#fff;}
+  .el-radio input:checked + .dot + span{color:var(--el-blue);}
+  .el-radio.disabled{cursor:not-allowed;color:#c0c4cc;}
+  .el-radio.disabled .dot{background:#f5f7fa;border-color:#e4e7ed;}
+  .el-radio.disabled input:checked + .dot{background:#e4e7ed;border-color:#e4e7ed;}
+  .el-radio.disabled input:checked + .dot + span{color:#c0c4cc;}
+
+  .upload-box{
+    width:150px;height:150px;border:1px dashed #d9d9d9;border-radius:6px;background:#fafafa;
+    display:flex;align-items:center;justify-content:center;color:#8c939d;font-size:32px;cursor:pointer;position:relative;
+  }
+  .upload-box:hover{border-color:var(--el-blue);color:var(--el-blue);}
+  .upload-box input{display:none;}
+  .upload-btns{display:flex;gap:8px;margin-bottom:8px;}
+  .upload-inline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;line-height:40px;}
+  .upload-file-name{font-size:12px;color:#67c23a;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .el-dialog__footer{align-items:center;}
+
+  .two-col{display:flex;gap:12px;}
+  .two-col .el-select{flex:1;min-width:0;}
+
+  /* 目录弹窗 */
+  .dir-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+  .dir-meta div{font-size:14px;color:var(--text);line-height:1.9;font-weight:600;}
+  .dir-empty{text-align:center;color:var(--muted);font-size:13px;padding:34px 0;border-top:1px solid var(--border-light);}
+  .mini-table{width:100%;border-collapse:collapse;font-size:12px;color:var(--text);}
+  .mini-table th,.mini-table td{border:1px solid var(--border-light);padding:9px 8px;text-align:center;}
+  .mini-table th{color:var(--muted);font-weight:700;background:#fff;height:42px;}
+  .link-empty{color:var(--text);font-size:14px;padding:4px 0 18px;}
+
+  /* 目录树弹窗 */
+  .dir-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:18px;padding-left:8px;}
+  .dir-meta div{font-size:14px;color:var(--text-dark);line-height:2;font-weight:600;}
+  .dir-head-actions{display:flex;align-items:center;gap:12px;}
+  .dir-plus-btn{border:none;background:transparent;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#409eff;cursor:pointer;padding:0;border-radius:3px;}
+  .dir-plus-btn:hover{background:#ecf5ff;}
+  .dir-plus-btn svg{width:18px;height:18px;}
+  .dir-cols{display:flex;align-items:center;padding:8px 0 8px 28px;font-size:13px;font-weight:700;color:var(--text-dark);}
+  .dir-cols .c-name{width:17%;}
+  .dir-cols .c-id{width:10%;}
+  .dir-cols .c-vid{width:31%;}
+  .dir-cols .c-sort{width:10%;}
+  .dir-cols .c-ops{width:26%;}
+  .dir-tree{max-height:360px;overflow-y:auto;padding:2px 0 8px;}
+  .tree-node-row{display:flex;align-items:center;min-height:42px;padding:3px 0;border-radius:3px;}
+  .tree-node-row:hover{background:#f5f7fa;}
+  .tree-caret{width:18px;height:18px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#909399;cursor:pointer;margin-right:4px;}
+  .tree-caret svg{width:12px;height:12px;transition:transform .15s;}
+  .tree-caret.open svg{transform:rotate(90deg);}
+  .tree-caret.empty{visibility:hidden;cursor:default;}
+  .tree-box{flex:1;display:flex;align-items:center;min-width:0;font-size:13px;color:var(--text);}
+  .tree-cell{min-width:0;padding-right:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tree-box .c-name{width:17%;}
+  .tree-box .c-id{width:10%;}
+  .tree-box .c-vid{width:31%;font-size:12px;color:#606266;}
+  .tree-box .c-sort{width:10%;}
+  .tree-box .c-ops{width:26%;display:flex;align-items:center;gap:4px;}
+  .tree-children{padding-left:22px;}
+  .tree-icon-btn{border:none;background:transparent;width:26px;height:26px;padding:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:3px;}
+  .tree-icon-btn:hover{background:#ecf5ff;}
+  .tree-icon-btn svg{width:15px;height:15px;}
+  .dir-form .el-form-item__label{width:92px;}
+  .video-form .el-form-item__label{width:116px;}
+
+  /* 信息弹窗（查看） */
+  .info-row{display:flex;margin-bottom:12px;font-size:14px;line-height:22px;}
+  .info-row .il{width:118px;flex:none;text-align:right;padding-right:12px;color:var(--text);}
+  .info-row .iv{flex:1;min-width:0;color:var(--text);}
+
+  /* 消息提示 */
+  .el-message{
+    position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:5000;min-width:280px;max-width:80vw;
+    padding:11px 18px;border-radius:4px;display:flex;align-items:center;gap:8px;font-size:13px;
+    box-shadow:0 2px 12px rgba(0,0,0,.1);animation:msgIn .2s ease;background:#edf2fc;color:var(--text);
+  }
+  .el-message.success{background:#f0f9eb;border:1px solid #e1f3d8;color:var(--success);}
+  .el-message.error{background:#fef0f0;border:1px solid #fde2e2;color:var(--danger);}
+  .el-message.info{background:#edf2fc;border:1px solid #e4e7ed;color:var(--text);}
+  .el-message .ico{width:16px;height:16px;}
+  @keyframes msgIn{from{opacity:0;transform:translate(-50%,-12px);}to{opacity:1;transform:translate(-50%,0);}}
+
+  /* 确认框 */
+  .msgbox-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:4000;display:flex;align-items:flex-start;justify-content:center;padding-top:15vh;}
+  .el-message-box{width:420px;max-width:calc(100vw - 40px);background:#fff;border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.18);padding:20px 20px 18px;}
+  .msgbox-title{font-size:16px;color:var(--text-dark);margin-bottom:14px;}
+  .msgbox-body{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:var(--text);line-height:1.6;padding:6px 0 14px;}
+  .msgbox-icon{width:20px;height:20px;color:var(--warning);flex:none;margin-top:1px;}
+  .msgbox-btns{display:flex;justify-content:flex-end;gap:10px;}
+
+  @media (max-width:1100px){
+    .fcol{flex:0 0 16.666%;max-width:16.666%;}
+  }
+  @media (max-width:900px){
+    .fcol{flex:0 0 25%;max-width:25%;}
+    .fcol-wide{flex:0 0 50%;max-width:50%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <header class="header">
+    <div class="collapse-btn" id="collapseBtn" title="收起/展开菜单">
+      <svg viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="4" width="5" height="5" rx="1"/><rect x="12" y="4" width="5" height="5" rx="1"/><rect x="3" y="11" width="5" height="5" rx="1"/><rect x="12" y="11" width="5" height="5" rx="1"/></svg>
+    </div>
+    <div class="logo">昭昭医学网校管理后台</div>
+    <div class="header-right">
+      <div class="hdr-ico" title="全屏">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3h6v6M9 17H3v-6M17 3l-6 6M3 17l6-6"/></svg>
+      </div>
+      <div class="user-avator">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="12.5" r="4.5"/><path d="M8 25.5c1.4-4 4.2-6 8-6s6.6 2 8 6"/></svg>
+      </div>
+      <div class="hdr-ico user-caret" title="用户菜单">
+        <svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 68 L20 32 h60 z"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar" id="sidebar"></aside>
+
+  <section class="content-box" id="contentBox">
+    <div class="tags">
+      <ul class="tags-list" id="tagsList"></ul>
+      <div class="tags-right">
+        <button class="tags-option-btn" id="tagsOptionBtn">标签选项
+          <svg viewBox="0 0 100 100" fill="currentColor"><path d="M50 68 L20 32 h60 z"/></svg>
+        </button>
+      </div>
+      <div class="tags-menu-pop" id="tagsMenuPop">
+        <div data-tags-act="others">关闭其他</div>
+        <div data-tags-act="all">关闭全部</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="page" id="page-package"></div>
+      <div class="page" id="page-library"></div>
+    </div>
+  </section>
+</div>
+
+<div id="modalRoot"></div>
+<div id="msgRoot"></div>
+<div id="messageBoxRoot"></div>
+
+<script>
+/* ============================================================
+ * 图标
+ * ============================================================ */
+const ICON = {
+  home: '<path d="M2.5 8.2 8 3.5l5.5 4.7V14H9.6v-3.6H6.4V14H2.5z"/>',
+  book: '<path d="M3.5 3.5h5.2a2 2 0 0 1 2 2V14H5.5a2 2 0 0 1-2-2z"/><path d="M3.5 10.5h7.2"/>',
+  layers: '<path d="M8 2.5 13.5 5.5 8 8.5 2.5 5.5z"/><path d="M2.5 8.5 8 11.5l5.5-3"/><path d="M2.5 11.3 8 14.3l5.5-3"/>',
+  send: '<path d="M14 2.5 2 7.5l4.6 1.7L14 2.5z"/><path d="M6.6 9.2 14 2.5 9.3 13l-2.7-3.8z"/>',
+  headset: '<path d="M3 9a5 5 0 0 1 10 0"/><rect x="2" y="8.5" width="2.6" height="4.2" rx="1"/><rect x="11.4" y="8.5" width="2.6" height="4.2" rx="1"/><path d="M12.7 12.7c0 1.4-1.6 1.8-3.2 2"/>',
+  user: '<circle cx="8" cy="5.5" r="2.8"/><path d="M3 13.5c.5-2.6 2.4-4 5-4s4.5 1.4 5 4"/>',
+  file: '<path d="M4 2.5h5l3 3V13.5H4z"/><path d="M9 2.5v3h3"/><path d="M5.8 8.4h4.4M5.8 10.8h4.4"/>',
+  video: '<rect x="2" y="4" width="8.5" height="8" rx="1.2"/><path d="M10.5 7.2 14 5v6l-3.5-2.2z"/>',
+  course: '<path d="M2 5.5 8 3l6 2.5L8 8z"/><path d="M4.5 7.4V11c0 1 1.6 1.8 3.5 1.8s3.5-.8 3.5-1.8V7.4"/><path d="M14 5.5V10"/>',
+  goods: '<path d="M3 5.5h10l-.7 8.5H3.7z"/><path d="M5.5 5.5V4.3a2.5 2.5 0 0 1 5 0v1.2"/>',
+  list: '<path d="M3 4.5h10M3 8h10M3 11.5h10"/><circle cx="1.5" cy="4.5" r=".4" fill="currentColor"/><circle cx="1.5" cy="8" r=".4" fill="currentColor"/><circle cx="1.5" cy="11.5" r=".4" fill="currentColor"/>',
+  refresh: '<path d="M13 8a5 5 0 1 1-1.4-3.5"/><path d="M13 2.8v2.6h-2.6"/>',
+  bell: '<path d="M4 11.5h8l-1-1.5V7a3 3 0 0 0-6 0v3z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/>',
+  chat: '<path d="M2.5 3.5h11v7h-6l-2.8 2.1v-2.1H2.5z"/><path d="M5 6.2h6M5 8.2h4"/>',
+  building: '<path d="M3 13.5V3h6v10.5M9 6.5h4v7"/><path d="M5 5.5h2M5 8h2M5 10.5h2M11 9h.5M11 11.5h.5"/>',
+  gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1"/>',
+  search: '<circle cx="7" cy="7" r="4.2"/><path d="M10.3 10.3 13.5 13.5"/>',
+  plus: '<path d="M8 3v10M3 8h10"/>',
+  download: '<path d="M8 2.5v8M5 7.8l3 3 3-3"/><path d="M3 13h10"/>',
+  close: '<path d="M4 4l8 8M12 4l-8 8"/>',
+  calendar: '<rect x="2.5" y="3.5" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M5 2v2.5M11 2v2.5"/>',
+  warn: '<circle cx="8" cy="8" r="6"/><path d="M8 4.8v3.8"/><circle cx="8" cy="11" r=".6" fill="currentColor"/>',
+  check: '<circle cx="8" cy="8" r="6"/><path d="M5.3 8.2 7.2 10l3.5-3.8"/>',
+  caret: '<path d="M4 6l4 4 4-4"/>',
+  arrowLeft: '<path d="M10 3 5 8l5 5"/>',
+  arrowRight: '<path d="M6 3l5 5-5 5"/>'
+};
+function icon(name, cls='ico'){
+  const map = {caretDown:'caret'};
+  const key = map[name] || name;
+  return `<span class="${cls}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${ICON[key]||''}</svg></span>`;
+}
+
+/* ============================================================
+ * 数据
+ * ============================================================ */
+const PROJECTS = ['全部','公卫预防','公共预防','中西药','医学技术','临床','西医','423','425','427','429','431','433','中级职称','中医/中西医','本科考试','考研','规培结业考核','同等学力申硕','乡村全科','口腔','中医传承','中医师承1','护理','药师','医疗招聘','呼吸健康万医行'];
+const PROJECT_OPTS = ['公共预防','中西药','医学技术','临床','西医','中级职称','中医/中西医','本科考试','考研','规培结业考核','同等学力申硕','乡村全科','口腔','中医传承','中医师承1','护理','药师','医疗招聘','呼吸健康万医行'];
+const MAJOR_MAP = {
+  '临床':['全部','临床执业医师','临床助理医师','临床化验','公卫考研'],
+  '考研':['全部','西医大二期末考试','安徽护理专升本','考研政治','考研英语'],
+  '中医/中西医':['全部','中医执业/助理医师'],
+  '':['全部']
+};
+
+let PACKAGES = [
+  {seq:1,id:1590,name:'12321',front:'321321',project:'临床',major:'临床执业医师',type:'视频',empty:'否',count:0,status:'上架',creator:'贺realName',created:'2026-11-16 15:43:59',modifier:'贺realName',modified:'2026-11-16 15:52:41',hours:'1201'},
+  {seq:2,id:1589,name:'纠错奖励',front:'纠错奖励',project:'考研',major:'西医大二期末考试',type:'视频',empty:'是',count:1,status:'上架',creator:'贺realName',created:'2026-03-04 10:38:36',modifier:'-',modified:'2026-03-04 10:40:24',hours:'12'},
+  {seq:3,id:1588,name:'考研子专业音频包',front:'考研子专业音频包',project:'考研',major:'考研政治',type:'音频',empty:'是',count:1,status:'上架',creator:'贺realName',created:'2026-01-28 15:34:54',modifier:'-',modified:'2026-01-28 15:36:54',hours:'10'},
+  {seq:4,id:1587,name:'子专业测试',front:'子专业测试',project:'考研',major:'考研政治',type:'视频',empty:'是',count:0,status:'上架',creator:'贺realName',created:'2026-01-28 15:33:07',modifier:'-',modified:'2026-01-28 15:33:07',hours:'8'},
+  {seq:5,id:1586,name:'考研音视频包',front:'考研音视频包',project:'考研',major:'考研政治',type:'视频',empty:'是',count:3,status:'上架',creator:'贺realName',created:'2026-01-28 09:41:58',modifier:'-',modified:'2026-01-28 15:51:52',hours:'20'},
+  {seq:6,id:1585,name:'临床化验音频包',front:'临床化验音频包',project:'临床',major:'临床化验',type:'音频',empty:'是',count:1,status:'上架',creator:'贺realName',created:'2026-01-27 15:49:22',modifier:'-',modified:'2026-01-27 15:51:38',hours:'6'},
+  {seq:7,id:1584,name:'化验视频包',front:'化验视频包',project:'临床',major:'临床化验',type:'视频',empty:'是',count:1,status:'上架',creator:'贺realName',created:'2026-01-26 15:00:44',modifier:'-',modified:'2026-01-27 17:16:56',hours:'9'},
+  {seq:8,id:1583,name:'课程兑换网课包-1',front:'课程兑换网课包-1',project:'中医/中西医',major:'中医执业/助理医师',type:'视频',empty:'是',count:2,status:'上架',creator:'贺realName',created:'2026-01-24 10:08:20',modifier:'贺realName',modified:'2026-03-04 14:04:30',hours:'18'},
+  {seq:9,id:1582,name:'企业音频包',front:'企业音频包',project:'临床',major:'临床执业医师',type:'音频',empty:'否',count:4,status:'上架',creator:'贺realName',created:'2025-12-08 11:20:17',modifier:'-',modified:'2025-12-08 11:20:27',hours:'16'},
+  {seq:10,id:1580,name:'企业课程视频包-1',front:'企业课程视频包-1',project:'临床',major:'临床执业医师',type:'视频',empty:'是',count:3,status:'上架',creator:'贺realName',created:'2025-12-04 13:11:33',modifier:'贺realName',modified:'2025-12-04 13:14:08',hours:'24'}
+];
+
+let LIBRARY = [
+  {seq:1,sid:'66779',name:'小节1',vid:'e49d010dd2b0b9ab7de19d24066fb17f_e',project:'临床',major:'临床执业医师',outline:'大纲1',subject:'科目3',pkgId:'1560',pkgName:'后台优化视频包-4，',mark:'',dur:'168.00',type:'视频',slice:'是(3)',upload:'2026-05-11 17:52:36',free:'否',hasSlice:true},
+  {seq:2,sid:'66778',name:'哈哈笑',vid:'e49d010dd291a8e0fb0d28d906e7e584_e',project:'考研',major:'西医大二期末考试',outline:'大纲1',subject:'小节1',pkgId:'1589',pkgName:'纠错奖励，',mark:'',dur:'120.42',type:'视频',slice:'否',upload:'2026-03-04 10:40:24',free:'否',hasSlice:false},
+  {seq:3,sid:'66777',name:'小节1',vid:'e49d010dd28f863f4a406f3861159251_e',project:'考研',major:'安徽护理专升本',outline:'',subject:'科目1',pkgId:'1588',pkgName:'考研子专业音频包，',mark:'',dur:'12.10',type:'音频',slice:'否',upload:'2026-01-28 15:36:54',free:'否',hasSlice:false},
+  {seq:4,sid:'66776',name:'小节3',vid:'e49d010dd2f5004b82369a9941720f43_e',project:'考研',major:'安徽护理专升本',outline:'大纲1',subject:'科目1',pkgId:'1586',pkgName:'考研音视频包，',mark:'',dur:'110.23',type:'视频',slice:'是(2)',upload:'2026-01-28 09:46:24',free:'否',hasSlice:true},
+  {seq:5,sid:'66775',name:'小节2',vid:'e49d010dd240c2795427edb532013a90_e',project:'考研',major:'安徽护理专升本',outline:'大纲1',subject:'科目1',pkgId:'1586',pkgName:'考研音视频包，',mark:'',dur:'38.82',type:'视频',slice:'否',upload:'2026-01-28 09:45:25',free:'否',hasSlice:false},
+  {seq:6,sid:'66774',name:'小节1',vid:'e49d010dd2d1b0c475b1aa2c80a68189_e',project:'考研',major:'安徽护理专升本',outline:'大纲1',subject:'科目1',pkgId:'1586',pkgName:'考研音视频包，',mark:'',dur:'23.72',type:'视频',slice:'否',upload:'2026-01-28 09:45:08',free:'否',hasSlice:false},
+  {seq:7,sid:'66773',name:'小节目-1',vid:'e49d010dd28f863f4a406f3861159251_e',project:'临床',major:'公卫考研',outline:'',subject:'科目1',pkgId:'1585',pkgName:'临床化验音频包，',mark:'',dur:'12.10',type:'音频',slice:'否',upload:'2026-01-27 15:51:38',free:'否',hasSlice:false},
+  {seq:8,sid:'66772',name:'小节1',vid:'e49d010dd27746d2d61692e2cefecc4a_e',project:'临床',major:'公卫考研',outline:'大纲1',subject:'科目1',pkgId:'1584',pkgName:'化验视频包，',mark:'',dur:'69.10',type:'视频',slice:'是(2)',upload:'2026-01-26 15:01:57',free:'否',hasSlice:true},
+  {seq:9,sid:'66771',name:'小节-2',vid:'e49d010dd2cb95618d1b45e72e73f06c_e',project:'中医/中西医',major:'中医执业/助理医师',outline:'大纲-1',subject:'科目-1',pkgId:'1583',pkgName:'课程兑换网课包-1，',mark:'',dur:'2.58',type:'视频',slice:'否',upload:'2026-01-24 10:25:57',free:'否',hasSlice:false},
+  {seq:10,sid:'66770',name:'小节-1',vid:'e49d010dd2d8c6929772dc34e161dbfb_e',project:'中医/中西医',major:'中医执业/助理医师',outline:'大纲-1',subject:'科目-1',pkgId:'1583',pkgName:'课程兑换网课包-1，',mark:'',dur:'96.32',type:'视频',slice:'是(2)',upload:'2026-01-24 10:25:39',free:'否',hasSlice:true}
+];
+
+let OUTLINE_ROWS = [
+  {seq:1,name:'大纲1',count:1,pkg:'纠错奖励',project:'',major:''},
+  {seq:2,name:'大纲1',count:3,pkg:'考研音视频包',project:'',major:''},
+  {seq:3,name:'大纲1',count:1,pkg:'化验视频包',project:'',major:''},
+  {seq:4,name:'大纲1',count:6,pkg:'后台优化视频包-4',project:'临床',major:'临床执业医师'},
+  {seq:5,name:'大纲-1',count:2,pkg:'课程兑换网课包-1',project:'中医/中西医',major:'中医执业/助理医师'},
+  {seq:6,name:'大纲2',count:1,pkg:'考研子专业音频包',project:'考研',major:'安徽护理专升本'}
+];
+let SUBJECT_ROWS = [
+  {seq:1,name:'科目3',count:1,pkg:'后台优化视频包-4',project:'临床',major:'临床执业医师',outline:'大纲1'},
+  {seq:2,name:'小节1',count:1,pkg:'纠错奖励',project:'考研',major:'',outline:'大纲1'},
+  {seq:3,name:'科目1',count:1,pkg:'考研子专业音频包,grj测试勾选视频包,1121勾选大纲测试',project:'考研',major:'',outline:''},
+  {seq:4,name:'科目1',count:3,pkg:'考研音视频包',project:'考研',major:'安徽护理专升本',outline:'大纲1'},
+  {seq:5,name:'科目1',count:1,pkg:'临床化验音频包',project:'临床',major:'公卫考研',outline:''},
+  {seq:6,name:'科目1',count:1,pkg:'化验视频包',project:'临床',major:'公卫考研',outline:'大纲1'},
+  {seq:7,name:'科目-1',count:2,pkg:'课程兑换网课包-1',project:'中医/中西医',major:'中医执业/助理医师',outline:'大纲-1'}
+];
+
+const LINK_COURSES = [
+  ['2362','技能题网课','2026','临床','临床执业医师','下架'],
+  ['2361','白皮书需求','2026','临床','临床执业医师','下架'],
+  ['2360','看【泡咖啡','2026','临床','临床执业医师','下架'],
+  ['2358','10月','2026','临床','临床执业医师','下架'],
+  ['2354','测试12','2024','临床','临床执业医师','下架'],
+  ['2353','测试','2024','临床','临床执业医师','下架'],
+  ['2352','测试1234','2024','临床','临床执业医师','下架'],
+  ['2335','【复制】企业网课包-1','2024','临床','临床执业医师','下架'],
+  ['2334','音频网课包','2024','临床','临床执业医师','下架'],
+  ['2333','企业网课包-1','2024','临床','临床执业医师','下架']
+];
+
+const SLICE_ROWS = [
+  {sort:'',id:'3890',vid:'e49d010dd2b0b9ab7de19d24066fb17f_e',project:'临床',major:'临床执业医师',type:'笔试视频',name:'测体温操作前准备',status:'上架',cid:'3801',cname:'测体温操作前准备',rel:'内容',sv:'406599 2025-11-27 13:47:34 / 406599 2026-05-11 18:00:28',cv:'406599 2025-11-27 13:43:39 / 406599 2025-11-27 13:45:48'},
+  {sort:'',id:'163',vid:'e49d010dd23304c59b863cb3292884ff_e',project:'临床',major:'临床执业医师',type:'笔试视频',name:'0710-11',status:'上架',cid:'3810',cname:'简答',rel:'试题（考题）',sv:'383530 2024-07-10 11:26:32 / 406599 2026-05-11 17:54:28',cv:'406599 2026-05-11 17:54:07 / 406599 2026-05-11 17:54:20'},
+  {sort:'',id:'3877',vid:'e49d010dd26aa6933bd46b17e17186b5_e',project:'临床',major:'临床执业医师',type:'笔试视频',name:'数学第一课',status:'上架',cid:'3779',cname:'笔试内容-3',rel:'试题（考题） / 口诀释义 / 百科（考点）',sv:'383530 2025-04-23 17:30:32 / 383530 2025-05-22 16:39:15',cv:'383530 2025-04-23 17:31:18 / 383530 2025-06-05 16:03:16'}
+];
+
+/* ============================================================
+ * 全局状态
+ * ============================================================ */
+const state = {
+  page: 'package',            // package | library
+  libraryTab: 'section',      // outline | subject | section
+  selectMode: null,           // {pkg, selected:Set}
+  packageFilter: {},
+  libraryFilter: {},
+  librarySelected: new Set(),
+  tags: [
+    {key:'package', title:'音视频包管理'},
+    {key:'library', title:'录播视频库管理'}
+  ],
+  closedTags: new Set(),
+  pkgPage: 1,
+  libPage: 1
+};
+
+/* ============================================================
+ * 侧边栏
+ * ============================================================ */
+const MENUS = [
+  {name:'主页', icon:'home'},
+  {name:'昭百科', icon:'book', arrow:true},
+  {name:'项目管理', icon:'layers', arrow:true},
+  {name:'运营管理', icon:'send', arrow:true},
+  {name:'1对1服务', icon:'headset', arrow:true},
+  {name:'用户管理', icon:'user', arrow:true},
+  {name:'题库管理', icon:'file', arrow:true},
+  {name:'音视频管理', icon:'video', arrow:true, open:true, children:[
+    {name:'网络技能管理', arrow:true},
+    {name:'录播管理', open:true, children:[
+      {name:'音视频包管理', key:'package'},
+      {name:'音视频库管理', key:'library'}
+    ]},
+    {name:'直播管理', arrow:true},
+    {name:'切片视频管理', arrow:true}
+  ]},
+  {name:'课程管理', icon:'course', arrow:true},
+  {name:'商品管理', icon:'goods', arrow:true},
+  {name:'订单管理', icon:'list', arrow:true},
+  {name:'重学管理', icon:'refresh', arrow:true},
+  {name:'消息中心', icon:'bell', arrow:true},
+  {name:'医考圈管理', icon:'chat', arrow:true},
+  {name:'校区管理', icon:'building', arrow:true},
+  {name:'系统管理', icon:'gear', arrow:true}
+];
+
+function renderMenuNode(node, depth=0){
+  const cls = ['menu-item'];
+  if (node.open) cls.push('open');
+  const hasChildren = node.children && node.children.length;
+  let html = `<div class="${cls.join(' ')}">`;
+  html += `<div class="menu-title" data-menu-name="${node.name}" data-key="${node.key||''}" data-depth="${depth}">
+    ${node.icon ? icon(node.icon) : ''}
+    <span class="label">${node.name}</span>
+    ${node.arrow ? icon('caretDown','ico arrow') : ''}
+  </div>`;
+  if (hasChildren) {
+    html += `<div class="submenu">${node.children.map(c=>renderMenuNode(c, depth+1)).join('')}</div>`;
+  }
+  if (node.name === '音视频管理') {
+    html += `<div class="flyout">
+      <div class="flyout-title">音视频管理</div>
+      <div class="flyout-title" style="color:#4a5563;font-weight:600;padding-left:20px;">录播管理</div>
+      <div class="flyout-item" data-key="package">音视频包管理</div>
+      <div class="flyout-item" data-key="library">音视频库管理</div>
+    </div>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = `<ul class="sidebar-el-menu el-menu">${MENUS.map(m=>renderMenuNode(m)).join('')}</ul>`;
+  sb.querySelectorAll('.menu-title').forEach(el=>{
+    el.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const key = el.dataset.key;
+      if (key) { closeFlyouts(); switchPage(key); return; }
+      const item = el.closest('.menu-item');
+      const sidebar = document.getElementById('sidebar');
+      const fly = item.querySelector(':scope > .flyout');
+      if (sidebar.classList.contains('collapsed')) {
+        if (fly) {
+          const wasOpen = fly.classList.contains('show');
+          closeFlyouts();
+          if (!wasOpen) {
+            fly.classList.add('show');
+            fly.style.top = Math.max(70, Math.round(el.getBoundingClientRect().top)) + 'px';
+          }
+          return;
+        }
+        toast('演示原型仅复刻「音视频管理 - 录播管理」', 'info');
+        return;
+      }
+      const hasSub = item.querySelector(':scope > .submenu');
+      if (hasSub) item.classList.toggle('open');
+      else toast('演示原型仅复刻「音视频管理 - 录播管理」', 'info');
+    });
+  });
+  sb.querySelectorAll('.flyout-item').forEach(el=>{
+    el.addEventListener('click', (e)=>{ e.stopPropagation(); closeFlyouts(); switchPage(el.dataset.key); });
+  });
+  updateMenuActive();
+}
+function closeFlyouts(){
+  document.querySelectorAll('.flyout.show').forEach(f=>f.classList.remove('show'));
+}
+document.addEventListener('click', (e)=>{ if (!e.target.closest('.flyout')) closeFlyouts(); });
+
+function updateMenuActive(){
+  document.querySelectorAll('#sidebar .menu-title').forEach(el=>{
+    el.classList.toggle('active', el.dataset.key === state.page);
+  });
+}
+
+document.getElementById('collapseBtn').addEventListener('click', ()=>{
+  closeFlyouts();
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  document.getElementById('contentBox').classList.toggle('collapsed');
+});
+
+/* ============================================================
+ * 通用组件
+ * ============================================================ */
+function h(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function selHtml(id, options, placeholder, value='', extraCls=''){
+  const opts = options.map(o=>typeof o==='string'?{label:o,value:o}:o);
+  const cur = value ? opts.find(o=>o.value===value) : null;
+  return `<div class="el-select ${extraCls}" id="${id}" data-placeholder="${esc(placeholder)}" data-value="${esc(value)}">
+    <input class="sel-input" readonly placeholder="${esc(placeholder)}" value="${cur?esc(cur.label):''}">
+    <span class="sel-caret"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></span>
+    <div class="sel-menu">${opts.map(o=>`<div class="sel-option ${cur&&cur.value===o.value?'selected':''}" data-val="${esc(o.value)}">${esc(o.label)}</div>`).join('')}</div>
+  </div>`;
+}
+function getSelectVal(id){
+  const el = document.getElementById(id); if(!el) return '';
+  const v = el.dataset.value || '';
+  return v === el.dataset.placeholder ? '' : v;
+}
+function setSelectVal(el, val){
+  if(!el) return;
+  const menu = el.querySelector('.sel-menu');
+  let label = '';
+  menu.querySelectorAll('.sel-option').forEach(o=>{
+    const on = o.dataset.val === val;
+    o.classList.toggle('selected', on);
+    if (on) label = o.textContent;
+  });
+  const input = el.querySelector('.sel-input');
+  input.value = label;
+  el.dataset.value = val;
+  // 触发 change
+  el.dispatchEvent(new CustomEvent('select-change', {bubbles:true, detail:{value:val, label}}));
+}
+function bindSelects(root=document){
+  root.querySelectorAll('.el-select').forEach(sel=>{
+    if (sel.dataset.bound) return; sel.dataset.bound='1';
+    const inp = sel.querySelector('.sel-input');
+    inp.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      if (sel.classList.contains('disabled')) return;
+      const wasOpen = sel.classList.contains('open');
+      document.querySelectorAll('.el-select.open').forEach(s=>s.classList.remove('open'));
+      if (!wasOpen) {
+        sel.classList.add('open');
+        const m = sel.querySelector('.sel-menu');
+        const cur = m.querySelector('.sel-option.selected');
+        if (cur) m.scrollTop = Math.max(0, cur.offsetTop - 90);
+      }
+    });
+    sel.querySelector('.sel-menu').addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const op = e.target.closest('.sel-option'); if(!op) return;
+      setSelectVal(sel, op.dataset.val);
+      sel.classList.remove('open');
+    });
+  });
+}
+document.addEventListener('click', ()=>{ document.querySelectorAll('.el-select.open').forEach(s=>s.classList.remove('open')); });
+
+let uploadSeq = 0;
+function uploadFieldHtml(label, accept, hint, key='', fileName=''){
+  return `<div class="el-form-item"><div class="el-form-item__label">${esc(label)}</div>
+    <div class="el-form-item__content">
+      <div class="upload-inline upload-field" ${key ? `data-upload-key="${esc(key)}"` : ''}>
+        <button class="el-button" type="button" data-upload-btn>点击上传</button>
+        <input type="file" accept="${esc(accept)}" style="display:none" data-upload-input>
+        <span class="upload-file-name" data-upload-name title="${esc(fileName)}">${esc(fileName)}</span>
+      </div>
+      <div class="hint">${esc(hint)}</div>
+    </div></div>`;
+}
+function getUploadFiles(root){
+  const out = {};
+  root.querySelectorAll('.upload-field').forEach(w=>{
+    const k = w.dataset.uploadKey;
+    if (!k) return;
+    out[k] = (w.querySelector('[data-upload-name]')?.textContent || '').trim();
+  });
+  return out;
+}
+function bindUploads(root=document){
+  root.querySelectorAll('.upload-field').forEach(w=>{
+    if (w.dataset.bound) return;
+    w.dataset.bound = '1';
+    const btn = w.querySelector('[data-upload-btn]');
+    const inp = w.querySelector('[data-upload-input]');
+    const nm = w.querySelector('[data-upload-name]');
+    if (!btn || !inp) return;
+    btn.addEventListener('click', ()=>{ inp.value = ''; inp.click(); });
+    inp.addEventListener('change', ()=>{
+      const f = inp.files && inp.files[0];
+      if (!f) { return; }
+      if (nm) { nm.textContent = f.name; nm.title = f.name; }
+    });
+  });
+}
+
+function toast(msg, type='success'){
+  const el = h(`<div class="el-message ${type}">${icon(type==='success'?'check':type==='error'?'warn':'warn')}<span>${esc(msg)}</span></div>`);
+  document.getElementById('msgRoot').appendChild(el);
+  setTimeout(()=>{ el.style.transition='opacity .2s'; el.style.opacity='0'; setTimeout(()=>el.remove(),220); }, 2200);
+}
+
+function openDialog({title, width=480, body='', footer='', onMount, cls=''}){
+  const overlay = h(`<div class="dialog-overlay"><div class="el-dialog ${cls}" style="width:${width}px">
+    <div class="el-dialog__header"><div class="el-dialog__title">${esc(title)}</div>
+      <button class="el-dialog__headerbtn" aria-label="关闭">×</button></div>
+    <div class="el-dialog__body">${body}</div>
+    ${footer ? `<div class="el-dialog__footer">${footer}</div>` : ''}
+  </div></div>`);
+  overlay.addEventListener('mousedown', (e)=>{ if(e.target===overlay) close(); });
+  const dlg = overlay.querySelector('.el-dialog');
+  overlay.querySelector('.el-dialog__headerbtn').addEventListener('click', close);
+  document.getElementById('modalRoot').appendChild(overlay);
+  function close(){ if (document.activeElement && dlg.contains(document.activeElement)) document.activeElement.blur(); overlay.remove(); }
+  // ESC 关闭最上层
+  function onKey(e){ if(e.key==='Escape'){ close(); document.removeEventListener('keydown', onKey); } }
+  document.addEventListener('keydown', onKey);
+  bindSelects(dlg);
+  bindUploads(dlg);
+  if (onMount) onMount(dlg, close);
+  return {el: dlg, overlay, close};
+}
+
+function confirmBox(message, {title='提示', okText='确定', cancelText='取消', onOk, okDanger=false}={}){
+  const wrap = h(`<div class="msgbox-overlay"><div class="el-message-box">
+    <div class="msgbox-title">${esc(title)}</div>
+    <div class="msgbox-body">${icon('warn','ico msgbox-icon')}<span>${esc(message)}</span></div>
+    <div class="msgbox-btns">
+      <button class="el-button" data-act="cancel">${esc(cancelText)}</button>
+      <button class="el-button el-button--primary" data-act="ok">${esc(okText)}</button>
+    </div>
+  </div></div>`);
+  const close = ()=>{ wrap.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e)=>{ if(e.key==='Escape') close(); };
+  wrap.querySelector('[data-act=cancel]').addEventListener('click', close);
+  wrap.querySelector('[data-act=ok]').addEventListener('click', async ()=>{ close(); if(onOk) await onOk(); });
+  document.addEventListener('keydown', onKey);
+  document.getElementById('messageBoxRoot').appendChild(wrap);
+}
+
+function staticPlain(label, value, required=false){
+  return `<div class="el-form-item"><div class="el-form-item__label ${required?'req':''}">${esc(label)}</div><div class="el-form-item__content"><div class="form-readonly">${esc(value)}</div></div></div>`;
+}
+function radioGroup(name, options, checked, {disabled=false}={}){
+  return `<div class="radio-group">${options.map((o,i)=>{
+    const val = typeof o==='string'?o:{label:o.label,value:o.value};
+    const label = typeof o==='string'?o:o.label;
+    const value = typeof o==='string'?o:o.value;
+    const chk = typeof checked === 'function' ? checked(label) : checked===label || checked===value;
+    return `<label class="el-radio ${disabled?'disabled':''}"><input type="radio" name="${esc(name)}" value="${esc(value)}" ${chk?'checked':''} ${disabled?'disabled':''}><span class="dot"></span><span>${esc(label)}</span></label>`;
+  }).join('')}</div>`;
+}
+function getRadioVal(root, name){
+  const el = root.querySelector(`input[name="${name}"]:checked`);
+  return el ? el.value : '';
+}
+
+/* ============================================================
+ * 标签栏
+ * ============================================================ */
+function renderTags(){
+  const ul = document.getElementById('tagsList');
+  const visible = state.tags.filter(t=>!state.closedTags.has(t.key));
+  if (!visible.some(t=>t.key===state.page)) state.closedTags.delete(state.page);
+  const list = state.tags.filter(t=>!state.closedTags.has(t.key));
+  ul.innerHTML = list.map(t=>`<li class="tags-li ${t.key===state.page?'active':''}" data-tag="${t.key}">
+    <a class="tags-li-title">${esc(t.title)}</a><span class="tags-li-icon" data-close="${t.key}">×</span></li>`).join('');
+  ul.querySelectorAll('.tags-li').forEach(li=>{
+    li.addEventListener('click', (e)=>{
+      if (e.target.dataset.close) {
+        e.stopPropagation();
+        state.closedTags.add(e.target.dataset.close);
+        if (state.page === e.target.dataset.close) {
+          const rest = state.tags.find(t=>!state.closedTags.has(t.key));
+          if (rest) switchPage(rest.key);
+        }
+        renderTags();
+        return;
+      }
+      switchPage(li.dataset.tag);
+    });
+  });
+}
+document.getElementById('tagsOptionBtn').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  document.getElementById('tagsMenuPop').classList.toggle('show');
+});
+document.getElementById('tagsMenuPop').addEventListener('click', (e)=>{
+  const act = e.target.dataset.tagsAct;
+  if (!act) return;
+  if (act==='others') {
+    state.closedTags = new Set(state.tags.filter(t=>t.key!==state.page).map(t=>t.key));
+  } else {
+    state.closedTags = new Set(state.tags.map(t=>t.key));
+    state.closedTags.delete(state.page);
+  }
+  renderTags();
+  document.getElementById('tagsMenuPop').classList.remove('show');
+});
+document.addEventListener('click', ()=>document.getElementById('tagsMenuPop').classList.remove('show'));
+
+/* ============================================================
+ * 页面切换
+ * ============================================================ */
+function switchPage(key){
+  state.page = key;
+  state.closedTags.delete(key);
+  renderTags();
+  updateMenuActive();
+  document.getElementById('page-package').style.display = key==='package' ? '' : 'none';
+  document.getElementById('page-library').style.display = key==='library' ? '' : 'none';
+  if (key==='package') renderPackagePage();
+  else renderLibraryPage();
+}
+
+/* ============================================================
+ * 页面一：音视频包管理
+ * ============================================================ */
+function pkgCreatorCell(name, time){
+  const n = name && name !== '-' ? name : '-';
+  return `<div class="time-cell"><div>${esc(n)}</div><div>${esc(time||'-')}</div></div>`;
+}
+function pkgOpButtons(row){
+  const isDown = row.status === '下架';
+  const btns = [];
+  btns.push(`<button class="el-button ${isDown?'el-button--primary':'el-button--plain-danger'}" data-row-op="status">${isDown?'上架':'下架'}</button>`);
+  btns.push(`<button class="el-button el-button--primary" data-row-op="edit">编辑</button>`);
+  btns.push(`<button class="el-button el-button--danger" data-row-op="delete">删除</button>`);
+  if (row.empty === '否') {
+    btns.push(`<button class="el-button el-button--primary" data-row-op="choose">选择目录</button>`);
+    btns.push(`<button class="el-button el-button--primary" data-row-op="sort">目录排序</button>`);
+  } else {
+    btns.push(`<button class="el-button el-button--primary" data-row-op="dir">新增目录</button>`);
+  }
+  btns.push(`<button class="el-button el-button--primary" data-row-op="link">关联网课</button>`);
+  return btns.join('');
+}
+
+function renderPackagePage(){
+  const el = document.getElementById('page-package');
+  const f = state.packageFilter;
+  el.innerHTML = `
+  <div class="crumbs">
+    <div class="el-breadcrumb">
+      <span class="el-breadcrumb__item"><span class="el-breadcrumb__inner">${icon('calendar')}音视频管理</span><span class="el-breadcrumb__separator">/</span></span>
+      <span class="el-breadcrumb__item"><span class="el-breadcrumb__inner">录播管理</span><span class="el-breadcrumb__separator">/</span></span>
+      <span class="el-breadcrumb__item current"><span class="el-breadcrumb__inner">音视频包管理</span></span>
+    </div>
+  </div>
+  <div class="container">
+    <div class="handle-box">
+      <div class="filter-row">
+        <div class="fcol"><div class="el-input el-input--small"><input type="text" id="pkgKw" placeholder="ID/名称" value="${esc(f.kw||'')}"></div></div>
+        <div class="fcol">${selHtml('pkgType',['全部','视频','音频'],'类型',f.type||'')}</div>
+        <div class="fcol">${selHtml('pkgProject',['全部'].concat(PROJECT_OPTS),'所属项目',f.project||'')}</div>
+        <div class="fcol">${selHtml('pkgMajor',['全部','临床执业医师','临床助理医师','临床化验','公卫考研','西医大二期末考试','安徽护理专升本','考研政治','考研英语','中医执业/助理医师'],'所属专业',f.major||'')}</div>
+        <div class="fcol">${selHtml('pkgEmpty',['全部','否','是'],'是否为空包',f.empty||'')}</div>
+        <div class="fcol">${selHtml('pkgStatus',['全部','下架','上架'],'状态',f.status||'')}</div>
+      </div>
+      <div class="handle-row">
+        <button class="el-button el-button--primary" id="pkgSearch">${icon('search')}查询</button>
+        <button class="el-button" id="pkgReset">重置</button>
+        <button class="el-button el-button--primary" id="pkgAdd">${icon('plus')}新增</button>
+        <button class="el-button el-button--primary" id="pkgDownload">${icon('download')}下载导入模板</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="el-table" id="pkgTable" style="min-width:1048px">
+        <thead><tr>
+          <th style="width:48px">序号</th><th style="width:80px">ID</th><th style="width:80px">名称</th>
+          <th style="width:80px">项目</th><th style="width:80px">专业</th><th style="width:80px">类型</th>
+          <th style="width:80px">是否为空包</th><th style="width:80px">数量</th><th style="width:80px">状态</th>
+          <th style="width:80px">创建</th><th style="width:80px">修改</th>
+          <th class="pkg-op" style="width:260px;min-width:260px">操作</th>
+        </tr></thead>
+        <tbody id="pkgTbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pkgPagination"></div>
+  </div>`;
+  bindSelects(el);
+  renderPackageRows();
+  el.querySelector('#pkgSearch').addEventListener('click', ()=>{
+    state.packageFilter = {
+      kw: el.querySelector('#pkgKw').value.trim(),
+      type: getSelectVal('pkgType'), project: getSelectVal('pkgProject'), major: getSelectVal('pkgMajor'),
+      empty: getSelectVal('pkgEmpty'), status: getSelectVal('pkgStatus')
+    };
+    state.pkgPage = 1;
+    renderPackageRows();
+  });
+  el.querySelector('#pkgReset').addEventListener('click', ()=>{
+    state.packageFilter = {};
+    renderPackagePage();
+  });
+  el.querySelector('#pkgAdd').addEventListener('click', ()=>openPackageForm('add'));
+  el.querySelector('#pkgDownload').addEventListener('click', ()=>{
+    const csv = '\ufeff包名称,前台展示名称,项目,专业,包课时(小时),类型,是否为空包\n';
+    const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '音视频包导入模板.csv'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+    toast('正在下载导入模板…','success');
+  });
+  el.querySelector('#pkgKw').addEventListener('keydown', (e)=>{ if(e.key==='Enter') el.querySelector('#pkgSearch').click(); });
+}
+
+function filteredPackages(){
+  const f = state.packageFilter;
+  return PACKAGES.filter(p=>{
+    if (f.kw && !(String(p.id).includes(f.kw) || p.name.includes(f.kw))) return false;
+    if (f.type && f.type!=='全部' && p.type!==f.type) return false;
+    if (f.project && f.project!=='全部' && p.project!==f.project) return false;
+    if (f.major && f.major!=='全部' && p.major!==f.major) return false;
+    if (f.empty && f.empty!=='全部' && p.empty!==f.empty) return false;
+    if (f.status && f.status!=='全部' && p.status!==f.status) return false;
+    return true;
+  });
+}
+
+function renderPackageRows(){
+  const tbody = document.getElementById('pkgTbody');
+  if (!tbody) return;
+  const list = filteredPackages();
+  if (!list.length) {
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="12">暂无数据</td></tr>`;
+  } else {
+    tbody.innerHTML = list.map((p, idx)=>`
+      <tr data-id="${p.id}">
+        <td>${idx+1}</td><td>${p.id}</td><td>${esc(p.name)}</td><td>${esc(p.project)}</td><td>${esc(p.major)}</td>
+        <td>${esc(p.type)}</td><td>${esc(p.empty)}</td><td>${p.count}</td><td>${esc(p.status)}</td>
+        <td>${pkgCreatorCell(p.creator,p.created)}</td>
+        <td>${pkgCreatorCell(p.modifier,p.modified)}</td>
+        <td class="pkg-op"><div class="op-btns">${pkgOpButtons(p)}</div></td>
+      </tr>`).join('');
+  }
+  tbody.querySelectorAll('[data-row-op]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const tr = btn.closest('tr'); const id = tr.dataset.id; const p = PACKAGES.find(x=>String(x.id)===id);
+      if (!p) return;
+      const op = btn.dataset.rowOp;
+      if (op === 'status') {
+        const next = p.status === '上架' ? '下架' : '上架';
+        confirmBox(`确定要${next}该音视频包吗？`, {onOk(){
+          p.status = next; renderPackageRows(); toast(`${next}成功`);
+        }});
+      } else if (op === 'edit') openPackageForm('edit', p);
+      else if (op === 'delete') confirmBox('此操作将删除该音视频包, 是否继续?', {onOk(){
+        PACKAGES = PACKAGES.filter(x=>x!==p); renderPackageRows(); toast('删除成功');
+      }});
+      else if (op === 'choose') openSelectDataDialog(p);
+      else if (op === 'sort') openDirDialog(p, 'sort');
+      else if (op === 'dir') openDirDialog(p, 'add');
+      else if (op === 'link') openLinkDialog(p);
+    });
+  });
+  renderPagination('pkgPagination', {total:757, page:state.pkgPage, size:76, onChange:(pg)=>{ state.pkgPage=pg; renderPackageRows(); }});
+}
+
+function renderPagination(rootId, {total, page, size, onChange}){
+  const root = document.getElementById(rootId); if(!root) return;
+  const totalPages = size;
+  let nums = '';
+  const pages = [1,2,3,4,5,6];
+  pages.forEach(p=>{ nums += `<button class="pg-btn ${p===page?'active':''}" data-pg="${p}">${p}</button>`; });
+  nums += `<span class="pg-ellipsis">…</span><button class="pg-btn" data-pg="${totalPages}">${totalPages}</button>`;
+  root.innerHTML = `
+    <button class="pg-btn" data-pg="${Math.max(1,page-1)}" ${page<=1?'disabled':''}>${icon('arrowLeft','ico')}</button>
+    ${nums}
+    <button class="pg-btn" data-pg="${Math.min(totalPages,page+1)}" ${page>=totalPages?'disabled':''}>${icon('arrowRight','ico')}</button>
+    <span class="pg-jump">前往<div class="el-input" style="width:46px"><input type="number" min="1" max="${totalPages}" value="${page}" style="height:28px;text-align:center;padding:0 4px"></div>页</span>
+    <span class="pg-total">共 ${total} 条</span>
+    ${selHtml(rootId+'_size', ['10条/页','20条/页','30条/页','40条/页'], '请选择', '10条/页', 'pg-size')}
+  `;
+  bindSelects(root);
+  root.querySelectorAll('.pg-btn[data-pg]').forEach(b=>{
+    b.addEventListener('click', ()=>{ if (b.disabled) return; const pg = Number(b.dataset.pg); onChange && onChange(pg); });
+  });
+  const jumpInput = root.querySelector('.pg-jump input');
+  jumpInput.addEventListener('change', ()=>{ const v = Math.max(1, Math.min(totalPages, Number(jumpInput.value)||1)); onChange && onChange(v); });
+  const sizeSel = root.querySelector('.pg-size');
+  if (sizeSel) sizeSel.addEventListener('select-change', ()=>{ /* 演示页仅切换文案 */ });
+}
+
+/* 新增/编辑音视频包弹窗 */
+function openPackageForm(mode, pkg){
+  const isEdit = mode === 'edit';
+  const p = pkg || {name:'', front:'', project:'', major:'', hours:'', type:'视频', empty:'是'};
+  const body = `
+    <div class="el-form-item"><div class="el-form-item__label req">包名称</div>
+      <div class="el-form-item__content"><div class="el-input"><input type="text" id="pfName" placeholder="请输入包名称" value="${esc(isEdit?p.name:'')}"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label req">前台展示名称</div>
+      <div class="el-form-item__content"><div class="el-input"><input type="text" id="pfFront" placeholder="请输入前台包名称" value="${esc(isEdit?p.front:'')}"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label req">项目专业</div>
+      <div class="el-form-item__content"><div class="two-col">
+        ${selHtml('pfProject', PROJECT_OPTS, '项目', isEdit?p.project:'')}
+        ${selHtml('pfMajor', ['全部','临床执业医师','临床助理医师','临床化验','公卫考研','西医大二期末考试','安徽护理专升本','考研政治','考研英语','中医执业/助理医师'], '专业', isEdit?p.major:'')}
+      </div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">包封面</div>
+      <div class="el-form-item__content">
+        <label class="upload-box"><input type="file" accept=".jpg,.png,.jpeg"><span>＋</span></label>
+        <div class="hint" style="text-align:center;width:150px;">只能上传jpg/png/jpeg文件</div>
+      </div></div>
+    <div class="el-form-item"><div class="el-form-item__label req">包课时(小时)</div>
+      <div class="el-form-item__content"><div class="el-input"><input type="number" id="pfHours" placeholder="请输入包课时(小时)" value="${esc(isEdit?p.hours:'')}"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label req">类型</div>
+      <div class="el-form-item__content">${radioGroup('pfType',[{label:'音频',value:'音频'},{label:'视频',value:'视频'}], isEdit?p.type:'视频', {disabled:isEdit})}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label req">设置空包</div>
+      <div class="el-form-item__content">${radioGroup('pfEmpty',[{label:'是',value:'是'},{label:'否',value:'否'}], isEdit?p.empty:'是', {disabled:isEdit})}
+        <div class="hint">是代表需要上传新内容，否可选择已上传内容复用，选择后不可修改</div>
+      </div></div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title: isEdit?'编辑音视频包':'新增音视频包', width:480, body, footer, onMount(dlg, close){
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      const name = dlg.querySelector('#pfName').value.trim();
+      const front = dlg.querySelector('#pfFront').value.trim();
+      const project = getSelectVal('pfProject');
+      const major = getSelectVal('pfMajor');
+      const hours = dlg.querySelector('#pfHours').value.trim();
+      if (!name) return toast('请输入包名称','error');
+      if (!front) return toast('请输入前台包名称','error');
+      if (!project) return toast('请选择项目','error');
+      if (!major) return toast('请选择专业','error');
+      if (!hours) return toast('请输入包课时(小时)','error');
+      if (isEdit) {
+        Object.assign(p, {name, front, project, major, hours, modifier:'贺realName', modified:formatNow()});
+        renderPackageRows(); toast('修改成功'); close();
+      } else {
+        const id = Math.max(...PACKAGES.map(x=>x.id)) + 1;
+        PACKAGES.unshift({seq:PACKAGES.length+1,id,name,front,project,major,type:getRadioVal(dlg,'pfType')||'视频',empty:getRadioVal(dlg,'pfEmpty')||'是',count:0,status:'上架',creator:'贺realName',created:formatNow(),modifier:'-',modified:formatNow(),hours});
+        renderPackageRows(); toast('新增成功'); close();
+      }
+    });
+  }});
+}
+function formatNow(){
+  const d = new Date();
+  const z = n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`;
+}
+
+/* 新增目录 / 目录排序 */
+/* ===== 新增目录 / 目录排序：目录树编辑 ===== */
+const dirStore = {};
+let dirUidCounter = 0;
+let dirVideoSeq = 66780;
+const TREE_ICONS = {
+  plus: '<path d="M8 3v10M3 8h10"/>',
+  edit: '<path d="M11.2 2.8l2 2L6 12l-2.7.7L4 10z"/><path d="M9.8 4.2l2 2"/>',
+  trash: '<path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 9h5.8l.6-9"/><path d="M6.8 7v4M9.2 7v4"/>',
+  upload: '<path d="M8 10V3M5 5.8l3-3 3 3"/><path d="M3 11v2h10v-2"/>'
+};
+function newDirNode(data, level=0){
+  return Object.assign({uid:'dn' + (++dirUidCounter), name:'', id:'', vid:'', sort:1, children:[], _open:false, _level:level}, data, {_level:level});
+}
+function makeTestVid(seed){
+  let s = 'e49d010dd2';
+  let x = (0x9e3779b9 ^ seed) >>> 0;
+  for (let i = 0; i < 22; i++) {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    s += '0123456789abcdef'[(x >>> 24) & 15];
+  }
+  return s + '_e';
+}
+function makeSectionTestData(name, sort, pid, i){
+  const vidId = 66760 + ((pid * 7 + i) % 900);
+  return {
+    name, sort,
+    id: String(vidId),
+    vid: makeTestVid(pid * 97 + i),
+    desc: `本节讲解「${name}」的核心知识点、常见考点与例题分析。`,
+    service: i % 2 === 0 ? '1' : '2',
+    encrypt: '加密',
+    teacher: i % 2 === 0 ? '昭昭老师' : '吃饭',
+    time: '2026-03-04 10:' + String(30 + i).padStart(2, '0') + ':16',
+    files: {
+      courseware: `课件-${name}.pdf`,
+      transcript: `口播稿-${name}.docx`,
+      handout: `讲义-${name}.pdf`
+    }
+  };
+}
+function createTestDirTree(pkg){
+  const pid = Number(pkg.id) || 1;
+  // 测试数据：大纲 → 科目 → 小节（小节为最后一级，包含完整内容字段）
+  const allSecs = [
+    ['小节1 · 概述', 1],
+    ['小节2 · 讲解', 2],
+    ['小节1 · 检查', 1],
+    ['小节1 · 考点', 1],
+    ['小节2 · 练习', 2]
+  ].map(([name, sort], i) => newDirNode(Object.assign({
+    children: []
+  }, makeSectionTestData(name, sort, pid, i)), 2));
+  // 保留原后台示例：1589 的第一条小节为「哈哈笑」
+  if (String(pid) === '1589') {
+    Object.assign(allSecs[0], {
+      name: '哈哈笑', id: '66778', vid: 'e49d010dd291a8e0fb0d28d906e7e584_e',
+      desc: '类风湿关节炎典型病例：双手对称性小关节肿痛伴晨僵，讲解诊断要点与治疗思路。',
+      service: '1', encrypt: '加密', teacher: '吃饭', time: '2026-03-04 10:40:16',
+      files: {
+        courseware: '课件-哈哈笑.pdf',
+        transcript: '口播稿-哈哈笑.docx',
+        handout: '讲义-哈哈笑.pdf'
+      }
+    });
+  }
+  return [
+    newDirNode({name:'大纲1 · 基础', sort:1, children:[
+      newDirNode({name:'科目1 · 理论', sort:1, children:[allSecs[0], allSecs[1]]}, 1),
+      newDirNode({name:'科目2 · 实践', sort:2, children:[allSecs[2]]}, 1)
+    ]}, 0),
+    newDirNode({name:'大纲2 · 强化', sort:2, children:[
+      newDirNode({name:'科目1 · 冲刺', sort:1, children:[allSecs[3], allSecs[4]]}, 1)
+    ]}, 0)
+  ];
+}
+function getDirTree(pkg){
+  if (!dirStore[pkg.id]) dirStore[pkg.id] = createTestDirTree(pkg);
+  return dirStore[pkg.id];
+}
+function findDirNode(nodes, uid, parent=null){
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i];
+    if (n.uid === uid) return {node:n, parent, list:nodes, index:i};
+    if (n.children && n.children.length) {
+      const r = findDirNode(n.children, uid, n);
+      if (r) return r;
+    }
+  }
+  return null;
+}
+function countVideoNodes(node){
+  // 小节为最后一级：统计有内容的小节数量
+  let c = (node._level === 2 && (node.id || node.vid)) ? 1 : 0;
+  (node.children || []).forEach(ch => { c += countVideoNodes(ch); });
+  return c;
+}
+function sortDirNodes(nodes){
+  nodes.sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0));
+  nodes.forEach(n => sortDirNodes(n.children || []));
+}
+function treeIconBtn(act, uid, iconName, color, title){
+  return `<button class="tree-icon-btn" data-tree-act="${act}" data-uid="${uid}" style="color:${color}" title="${title}">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${TREE_ICONS[iconName]}</svg>
+  </button>`;
+}
+function treeOpsHtml(n){
+  const uid = n.uid;
+  if (n._level === 0) {
+    return treeIconBtn('plus', uid, 'plus', '#409eff', '新增科目') + treeIconBtn('edit', uid, 'edit', '#e6a23c', '编辑') + treeIconBtn('delete', uid, 'trash', '#f56c6c', '删除');
+  }
+  if (n._level === 1) {
+    return treeIconBtn('plus', uid, 'plus', '#409eff', '新增小节') + treeIconBtn('edit', uid, 'edit', '#e6a23c', '编辑') + treeIconBtn('delete', uid, 'trash', '#f56c6c', '删除');
+  }
+  // 小节为最后一级：只能编辑、删除，不能再新增下级
+  return treeIconBtn('edit', uid, 'edit', '#e6a23c', '编辑') + treeIconBtn('delete', uid, 'trash', '#f56c6c', '删除');
+}
+function renderDirTreeHtml(nodes, level){
+  if (!nodes.length) return `<div class="dir-empty" style="border-top:none;padding:24px 0;">暂无数据</div>`;
+  return nodes.map(n => {
+    const hasChildren = n.children && n.children.length;
+    const showCaret = n._level < 2;
+    const caret = showCaret
+      ? `<span class="tree-caret ${n._open ? 'open' : ''}" data-tree-toggle="${n.uid}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></span>`
+      : `<span class="tree-caret empty"></span>`;
+    return `<div class="tree-node">
+      <div class="tree-node-row">
+        ${caret}
+        <div class="tree-box">
+          <div class="tree-cell c-name">${esc(n.name)}</div>
+          <div class="tree-cell c-id">${esc(n.id || '')}</div>
+          <div class="tree-cell c-vid" title="${esc(n.vid || '')}">${esc(n.vid || '')}</div>
+          <div class="tree-cell c-sort">${esc(n.sort == null ? '' : n.sort)}</div>
+          <div class="c-ops">${treeOpsHtml(n)}</div>
+        </div>
+      </div>
+      ${n._open && hasChildren ? `<div class="tree-children">${renderDirTreeHtml(n.children, level + 1)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+function genVid(){
+  const hex = '0123456789abcdef';
+  let s = 'e49d010dd2';
+  for (let i = 0; i < 22; i++) s += hex[Math.floor(Math.random() * 16)];
+  return s + '_e';
+}
+function openSimpleDirForm(title, init, onOk){
+  const body = `
+    <div class="el-form-item"><div class="el-form-item__label req">名称</div>
+      <div class="el-form-item__content"><div class="el-input"><input id="dirfName" placeholder="请输入名称" value="${esc(init.name || '')}"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">排序</div>
+      <div class="el-form-item__content"><div class="el-input"><input id="dirfSort" placeholder="请输入排序" value="${esc(init.sort == null ? '' : init.sort)}"></div></div></div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title, width:400, cls:'dir-form', body, footer, onMount(dlg, close){
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      const name = dlg.querySelector('#dirfName').value.trim();
+      if (!name) return toast('请输入名称', 'error');
+      const sort = dlg.querySelector('#dirfSort').value.trim() || '1';
+      onOk(name, sort);
+      close();
+    });
+  }});
+}
+function openVideoDirForm(title, node, onOk){
+  const n = node || {};
+  const files = n.files || {};
+  const body = `
+    <div class="el-form-item"><div class="el-form-item__label req">音视频名称</div>
+      <div class="el-form-item__content"><div class="el-input"><input id="vfName" placeholder="请输音视频名称" value="${esc(n.name || '')}"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">小节排序</div>
+      <div class="el-form-item__content"><div class="el-input"><input id="vfSort" placeholder="请输入小节排序" value="${esc(n.sort == null ? '' : n.sort)}"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">内容简介</div>
+      <div class="el-form-item__content"><textarea class="el-textarea" id="vfDesc" placeholder="请输入内容简介" style="min-height:70px;">${esc(n.desc || '')}</textarea></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">服务类型</div>
+      <div class="el-form-item__content">${radioGroup('vfService',[{label:'保利威',value:'2'},{label:'cc视频',value:'1'}], n.service || '1')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">是否加密</div>
+      <div class="el-form-item__content">${radioGroup('vfEncrypt',['加密','不加密'], n.encrypt || '加密')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">关联讲师</div>
+      <div class="el-form-item__content">${selHtml('vfTeacher',['昭昭老师','吃饭','侯老师','梁老师'], '请选择', n.teacher || '昭昭老师')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">加密音视频ID</div>
+      <div class="el-form-item__content"><div class="el-input"><input id="vfVid" placeholder="请输入加密音视频ID" value="${esc(n.vid || '')}"></div></div></div>
+    ${uploadFieldHtml('上传课件', '.doc,.docx,.pdf,.ppt,.jpg', '支持.doc .docx .pdf .ppt .jpg，小于20M', 'courseware', files.courseware || '')}
+    ${uploadFieldHtml('上传口播稿', '.doc,.docx,.pdf,.txt', '支持.doc .docx .pdf .txt；小于20M', 'transcript', files.transcript || '')}
+    ${uploadFieldHtml('上传讲义', '.doc,.docx,.pdf,.ppt', '支持.doc .docx .pdf .ppt；小于20M', 'handout', files.handout || '')}
+    <div class="el-form-item"><div class="el-form-item__label">显示时间</div>
+      <div class="el-form-item__content"><div class="el-input"><input id="vfTime" placeholder="选择显示时间" value="${esc(n.time || formatNow())}"></div></div></div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title, width:560, cls:'video-form', body, footer, onMount(dlg, close){
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      const name = dlg.querySelector('#vfName').value.trim();
+      if (!name) return toast('请输音视频名称', 'error');
+      onOk({
+        name,
+        sort: dlg.querySelector('#vfSort').value.trim() || '1',
+        desc: dlg.querySelector('#vfDesc').value.trim(),
+        service: getRadioVal(dlg, 'vfService'),
+        encrypt: getRadioVal(dlg, 'vfEncrypt'),
+        teacher: getSelectVal('vfTeacher'),
+        vid: dlg.querySelector('#vfVid').value.trim() || genVid(),
+        time: dlg.querySelector('#vfTime').value.trim(),
+        files: getUploadFiles(dlg)
+      });
+      close();
+    });
+  }});
+}
+function openUploadDirVideoForm(onAdd){
+  const body = `
+    <div class="el-form-item"><div class="el-form-item__label">音视频文件</div>
+      <div class="el-form-item__content">
+        <label class="upload-box" style="width:130px;height:130px;"><input type="file" accept="video/*,audio/*"><span>＋</span></label>
+        <div class="hint">支持 mp4 / mov / mp3，单个文件不超过 2G</div>
+      </div></div>
+    <div class="el-form-item"><div class="el-form-item__label">音视频名称</div>
+      <div class="el-form-item__content"><div class="el-input"><input id="ufName" placeholder="请输入音视频名称"></div></div></div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title:'上传音视频', width:460, cls:'dir-form', body, footer, onMount(dlg, close){
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      const name = dlg.querySelector('#ufName').value.trim() || '新上传视频';
+      onAdd({name, vid:genVid()});
+      close();
+    });
+  }});
+}
+function openDirDialog(pkg, mode){
+  const tree = getDirTree(pkg);
+  const body = `
+    <div class="dir-head">
+      <div class="dir-meta"><div>ID： ${esc(pkg.id)}</div><div>名称： ${esc(pkg.name)}</div></div>
+      <div class="dir-head-actions">
+        <button class="dir-plus-btn" data-btn="add-root" title="新增大纲">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+        </button>
+        <button class="el-button el-button--primary" style="height:28px;padding:0 12px;" data-btn="save">保存排序</button>
+      </div>
+    </div>
+    <div class="dir-cols"><div class="c-name">名称</div><div class="c-id">ID</div><div class="c-vid">VID</div><div class="c-sort">排序</div><div class="c-ops">操作</div></div>
+    <div class="dir-tree" id="dirTree"></div>`;
+  openDialog({title:'新增目录', width:680, body, footer:'', onMount(dlg, close){
+    const treeEl = dlg.querySelector('#dirTree');
+    function render(){
+      treeEl.innerHTML = renderDirTreeHtml(tree, 0);
+      bindTree();
+      renderPackageRows();
+    }
+    function bindTree(){
+      treeEl.querySelectorAll('[data-tree-toggle]').forEach(c=>{
+        c.addEventListener('click', (e)=>{
+          e.stopPropagation();
+          const r = findDirNode(tree, c.dataset.treeToggle);
+          if (!r) return;
+          r.node._open = !r.node._open;
+          render();
+        });
+      });
+      treeEl.querySelectorAll('[data-tree-act]').forEach(b=>{
+        b.addEventListener('click', (e)=>{
+          e.stopPropagation();
+          const r = findDirNode(tree, b.dataset.uid);
+          if (!r) return;
+          const n = r.node;
+          const act = b.dataset.treeAct;
+          if (act === 'plus') {
+            if (n._level === 0) {
+              // 大纲 → 新增科目
+              openSimpleDirForm('新增', {sort: n.children.length + 1}, (name, sort)=>{
+                n.children.push(newDirNode({name, sort, children:[]}, 1));
+                n._open = true;
+                render(); toast('新增成功');
+              });
+            } else if (n._level === 1) {
+              // 科目 → 新增小节（小节为最后一级，填写完整内容）
+              openVideoDirForm('新增', {sort: n.children.length + 1}, (data)=>{
+                n.children.push(newDirNode({
+                  name: data.name, id: String(dirVideoSeq++), vid: data.vid, sort: data.sort,
+                  desc: data.desc, service: data.service, encrypt: data.encrypt, teacher: data.teacher,
+                  time: data.time, files: data.files, children: []
+                }, 2));
+                n._open = true;
+                pkg.count = (pkg.count || 0) + 1;
+                render(); toast('新增成功');
+              });
+            }
+          } else if (act === 'edit') {
+            if (n._level <= 1) {
+              openSimpleDirForm('编辑', {name:n.name, sort:n.sort}, (name, sort)=>{
+                n.name = name; n.sort = sort;
+                render(); toast('修改成功');
+              });
+            } else {
+              // 编辑小节：与新增同一表单，回显全部已填写内容
+              openVideoDirForm('编辑', n, (data)=>{
+                Object.assign(n, {
+                  name: data.name, sort: data.sort, desc: data.desc, service: data.service,
+                  encrypt: data.encrypt, teacher: data.teacher, vid: data.vid, time: data.time, files: data.files
+                });
+                render(); toast('修改成功');
+              });
+            }
+          } else if (act === 'delete') {
+            const msg = n._level === 0
+              ? '此操作将删除此大纲以及大纲下的所有科目小节, 是否继续?'
+              : (n._level === 1
+                ? '此操作将删除此科目以及科目下的所有小节, 是否继续?'
+                : '此操作将删除该小节, 是否继续?');
+            confirmBox(msg, {onOk(){
+              const removed = countVideoNodes(n);
+              pkg.count = Math.max(0, (pkg.count || 0) - removed);
+              r.list.splice(r.index, 1);
+              render(); toast('删除成功');
+            }});
+          }
+        });
+      });
+    }
+    dlg.querySelector('[data-btn=save]').addEventListener('click', ()=>{
+      sortDirNodes(tree);
+      render();
+      toast('排序已保存');
+    });
+    dlg.querySelector('[data-btn=add-root]').addEventListener('click', ()=>{
+      openSimpleDirForm('新增', {sort: tree.length + 1}, (name, sort)=>{
+        tree.push(newDirNode({name, sort, children:[]}, 0));
+        render(); toast('新增成功');
+      });
+    });
+    render();
+  }});
+}
+
+/* 关联网课 */
+function openLinkDialog(pkg){
+  let linked = [];
+  const render = (dlg)=>{
+    const bodyEl = dlg.querySelector('.link-list');
+    if (!linked.length) bodyEl.innerHTML = `<div class="link-empty">暂未关联网课</div>`;
+    else bodyEl.innerHTML = `<table class="mini-table" style="margin-bottom:14px;"><thead><tr><th style="width:42px"></th><th>网课ID</th><th>网课名称</th><th>年份</th><th>项目</th><th>专业</th><th>状态</th></tr></thead><tbody>
+      ${linked.map((r,i)=>`<tr><td><span class="chk checked" data-link-uncheck="${i}"></span></td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('')}
+    </tbody></table>`;
+    bodyEl.querySelectorAll('[data-link-uncheck]').forEach(c=>c.addEventListener('click', ()=>{ linked.splice(Number(c.dataset.linkUncheck),1); render(dlg); }));
+  };
+  const body = `<div style="display:flex;gap:10px;margin-bottom:16px;">
+      <button class="el-button el-button--primary" data-act="add">添加</button>
+      <button class="el-button el-button--primary" data-act="remove">批量删除</button>
+    </div><div class="link-list"></div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title:'关联网课', width:560, body, footer, onMount(dlg, close){
+    render(dlg);
+    dlg.querySelector('[data-act=add]').addEventListener('click', ()=>{
+      openLinkPicker((picked)=>{
+        const exist = new Set(linked.map(x=>x[0]));
+        picked.forEach(r=>{ if(!exist.has(r[0])) linked.push(r); });
+        render(dlg);
+      });
+    });
+    dlg.querySelector('[data-act=remove]').addEventListener('click', ()=>{ linked = []; render(dlg); toast('已批量移除'); });
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{ toast('保存成功'); close(); });
+  }});
+}
+
+function openLinkPicker(onPick){
+  const selected = new Set();
+  const rowsHtml = LINK_COURSES.map((r,i)=>`<tr data-lc="${i}">
+    <td><span class="chk" data-lc-chk="${i}"></span></td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('');
+  const body = `
+    <div class="library-page">
+      <div class="filter-row" style="margin-bottom:14px;">
+        <div class="fcol" style="flex:0 0 24%;max-width:24%;"><div class="el-input"><input id="lcKw" placeholder="网课名称/ID" style="height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 10px;font-size:12px;width:100%;outline:none;"></div></div>
+        <div class="fcol" style="flex:0 0 18%;max-width:18%;">${selHtml('lcYear',['全部','2026','2025','2024'],'网课年份')}</div>
+        <div class="fcol" style="flex:0 0 18%;max-width:18%;">${selHtml('lcProject',['临床','考研','中医/中西医'],'项目','临床')}</div>
+        <div class="fcol" style="flex:0 0 18%;max-width:18%;">${selHtml('lcMajor',['临床执业医师','临床助理医师','公卫考研'],'专业','临床执业医师')}</div>
+        <div class="fcol" style="flex:0 0 14%;max-width:14%;">${selHtml('lcStatus',['全部','上架','下架'],'状态')}</div>
+        <div style="padding:0 10px;"><button class="el-button el-button--primary" data-act="search">查询</button></div>
+      </div>
+      <div class="table-scroll" style="max-height:330px;overflow-y:auto;">
+        <table class="el-table" style="min-width:490px;">
+          <thead><tr><th class="check-cell"><span class="chk" data-lc-all></span></th><th>网课ID</th><th>网课名称</th><th>年份</th><th>项目</th><th>专业</th><th>状态</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      <div class="pagination" style="margin-top:14px;">${['1','2','3','4'].map(p=>`<button class="pg-btn ${p==='1'?'active':''}">${p}</button>`).join('')}<span class="pg-total">共 279 条</span></div>
+    </div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title:'关联网课', width:560, body, footer, onMount(dlg, close){
+    dlg.querySelectorAll('[data-lc-chk]').forEach(c=>{
+      c.addEventListener('click', ()=>{
+        const i = Number(c.dataset.lcChk);
+        if (selected.has(i)) selected.delete(i); else selected.add(i);
+        c.classList.toggle('checked', selected.has(i));
+        const all = dlg.querySelector('[data-lc-all]');
+        all.classList.toggle('checked', selected.size === LINK_COURSES.length && selected.size > 0);
+      });
+    });
+    dlg.querySelector('[data-lc-all]').addEventListener('click', ()=>{
+      const allCheck = selected.size !== LINK_COURSES.length;
+      selected.clear();
+      dlg.querySelectorAll('[data-lc-chk]').forEach(c=>{
+        const i = Number(c.dataset.lcChk);
+        if (allCheck) selected.add(i);
+        c.classList.toggle('checked', allCheck);
+      });
+      dlg.querySelector('[data-lc-all]').classList.toggle('checked', allCheck);
+    });
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      const picked = [...selected].sort((a,b)=>a-b).map(i=>LINK_COURSES[i]);
+      onPick(picked); close();
+    });
+  }});
+}
+
+/* ============================================================
+ * 页面二：音视频库管理
+ * ============================================================ */
+function opButtonsLib(row){
+  const b = [];
+  b.push(`<button class="el-button el-button--danger" data-lib-op="delete">删除</button>`);
+  b.push(`<button class="el-button el-button--primary" data-lib-op="edit">编辑</button>`);
+  b.push(`<button class="el-button el-button--primary" data-lib-op="view">查看</button>`);
+  b.push(`<button class="el-button el-button--plain-blue" data-lib-op="trial">设置免费试听</button>`);
+  b.push(`<button class="el-button el-button--primary" data-lib-op="slice">设置切片</button>`);
+  if (row.hasSlice) b.push(`<button class="el-button el-button--warning" data-lib-op="closeSlice">关闭切片</button>`);
+  b.push(`<button class="el-button el-button--warning" data-lib-op="mark">标记</button>`);
+  return b.join('');
+}
+
+function renderLibraryPage(){
+  const el = document.getElementById('page-library');
+  const f = state.libraryFilter || {};
+  const sm = state.selectMode;
+  const showChk = !!sm;
+  const inputPh = sm ? esc(sm.pkg.name) : '';
+  el.innerHTML = `
+  <div class="crumbs">
+    <div class="el-breadcrumb">
+      <span class="el-breadcrumb__item"><span class="el-breadcrumb__inner">${icon('calendar')}音视频管理</span><span class="el-breadcrumb__separator">/</span></span>
+      <span class="el-breadcrumb__item"><span class="el-breadcrumb__inner">录播管理</span><span class="el-breadcrumb__separator">/</span></span>
+      <span class="el-breadcrumb__item current"><span class="el-breadcrumb__inner">录播音频库管理</span></span>
+    </div>
+  </div>
+  <div class="container library-page">
+    <div class="handle-box">
+      <div class="filter-row" style="margin-bottom:18px;">
+        <div class="fcol">${selHtml('libProject',['全部'].concat(PROJECT_OPTS),'所属项目',f.project||'')}</div>
+        <div class="fcol">${selHtml('libMajor',['全部','临床执业医师','临床助理医师','临床化验','公卫考研','西医大二期末考试','安徽护理专升本','考研政治','考研英语','中医执业/助理医师'],'所属专业',f.major||'')}</div>
+        <div class="fcol">${selHtml('libPkg',['全部'].concat(PACKAGES.map(p=>p.name)),'所属包', f.pkg || (sm?sm.pkg.name:''))}</div>
+        <div class="fcol"><div class="el-input el-input--small"><input type="text" id="libKw" placeholder="小节视频名称/vid" value="${esc(f.kw||'')}"></div></div>
+        <div class="fcol">${selHtml('libRel',['全部','否','是'],'是否关联视频',f.rel||'')}</div>
+        <div class="fcol">${selHtml('libFree',['全部','否','是'],'是否免费试听',f.free||'')}</div>
+      </div>
+      <div class="lib-actions">
+        <button class="el-button el-button--primary" id="libSearch">${icon('search')}查询</button>
+        <button class="el-button" id="libReset">重置</button>
+      </div>
+    </div>
+
+    <div id="pane-section"></div>
+  </div>`;
+  bindSelects(el);
+  el.querySelector('#libSearch').addEventListener('click', ()=>{
+    state.libraryFilter = {
+      project:getSelectVal('libProject'), major:getSelectVal('libMajor'), pkg:getSelectVal('libPkg'),
+      kw: el.querySelector('#libKw').value.trim(), rel:getSelectVal('libRel'), free:getSelectVal('libFree')
+    };
+    renderLibraryTabs();
+  });
+  el.querySelector('#libReset').addEventListener('click', ()=>{
+    state.libraryFilter = {};
+    state.librarySelected.clear();
+    renderLibraryPage();
+  });
+  el.querySelector('#libKw').addEventListener('keydown', (e)=>{ if(e.key==='Enter') el.querySelector('#libSearch').click(); });
+  renderLibraryTabs();
+}
+
+function renderLibraryTabs(){
+  // 已去掉「按大纲勾选 / 按科目勾选 / 按小节勾选」三个 Tab，直接展示小节列表
+  const sm = state.selectMode;
+  const showChk = !!sm;
+  const panSec = document.getElementById('pane-section');
+  if (!panSec) return;
+  const list = filteredLibrary();
+  panSec.innerHTML = `<div class="table-scroll" style="margin-top:4px;"><table class="el-table" style="min-width:${showChk ? 1396 : 1348}px;">
+    <thead><tr>
+      ${showChk?`<th class="check-cell"><span class="chk" data-check-all="section"></span></th>`:''}
+      <th style="width:48px">序号</th><th style="width:80px">小节id</th><th style="width:80px">小节名称</th>
+      <th style="width:80px">所属项目</th><th style="width:80px">所属专业</th><th style="width:80px">所属大纲</th><th style="width:80px">所属科目</th>
+      <th style="width:80px">所属包</th><th style="width:80px">标记</th><th style="width:80px">时长(分)</th><th style="width:80px">类型</th>
+      <th style="width:80px">是否关联切片</th><th style="width:80px">上传时间</th><th style="width:80px">是否免费试听</th>
+      <th class="op-cell thead-op" style="width:260px;min-width:260px">操作</th>
+    </tr></thead>
+    <tbody id="libTbody">${renderLibRows(list, showChk)}</tbody>
+  </table></div>
+  ${showChk?`<div class="select-confirm"><button class="el-button el-button--primary" data-confirm-select>确定</button></div>`:''}`;
+  bindLibEvents();
+  const libTotal = state.selectMode ? 607 : 2842;
+  const libCount = state.selectMode ? 6064 : 28419;
+  let pg = panSec.querySelector('.pagination');
+  if (!pg) { pg = document.createElement('div'); pg.className = 'pagination'; panSec.appendChild(pg); }
+  pg.id = 'libPagination-section';
+  renderPagination('libPagination-section', {total:libCount, page:state.libPage, size:libTotal, onChange:(v)=>{ state.libPage=v; renderLibraryTabs(); }});
+}
+
+function filteredLibrary(){
+  const f = state.libraryFilter || {};
+  return LIBRARY.filter(r=>{
+    if (f.project && f.project!=='全部' && r.project!==f.project) return false;
+    if (f.major && f.major!=='全部' && r.major!==f.major) return false;
+    if (f.pkg && f.pkg!=='全部' && r.pkgName.replace(/，$/,'') !== f.pkg.replace(/，$/,'')) return false;
+    if (f.kw && !(r.name.includes(f.kw) || r.vid.includes(f.kw) || r.sid.includes(f.kw))) return false;
+    if (f.rel && f.rel!=='全部' && r.hasSlice !== (f.rel==='是')) return false;
+    if (f.free && f.free!=='全部' && r.free!==f.free) return false;
+    return true;
+  });
+}
+
+function renderLibRows(list, showChk){
+  const sm = state.selectMode;
+  if (!list.length) return `<tr class="empty-row"><td colspan="${showChk?16:15}">暂无数据</td></tr>`;
+  return list.map((r, idx)=>`<tr data-sid="${r.sid}">
+    ${showChk?`<td class="check-cell"><span class="chk ${state.librarySelected.has(r.sid)?'checked':''}" data-check-row="section:${idx}"></span></td>`:''}
+    <td>${idx+1}</td><td>${esc(r.sid)}</td><td><div class="cell-sub">${esc(r.name)}</div><div class="vidline">${esc(r.vid)}</div></td>
+    <td>${esc(r.project)}</td><td>${esc(r.major)}</td><td>${esc(r.outline)||''}</td><td>${esc(r.subject)||''}</td>
+    <td><div class="pkg-cell"><span class="pid">${esc(r.pkgId)}</span><span class="pname">${esc(r.pkgName)}</span></div></td>
+    <td>${esc(r.mark)||''}</td><td>${esc(r.dur)}</td><td>${esc(r.type)}</td><td>${esc(r.slice)}</td><td>${esc(r.upload)}</td><td>${esc(r.free)}</td>
+    <td class="op-cell" style="width:260px;min-width:260px"><div class="op-btns">${opButtonsLib(r)}</div></td>
+  </tr>`).join('');
+}
+
+function bindLibEvents(){
+  const root = document.getElementById('page-library');
+  // row ops
+  root.querySelectorAll('[data-lib-op]').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const tr = btn.closest('tr'); const sid = tr.dataset.sid; const row = LIBRARY.find(x=>x.sid===sid);
+      if (!row) return;
+      const op = btn.dataset.libOp;
+      if (op==='delete') confirmBox('此操作将删除此小节, 是否继续?', {onOk(){ LIBRARY = LIBRARY.filter(x=>x!==row); renderLibraryTabs(); toast('删除成功'); }});
+      else if (op==='edit') openLibraryEdit(row);
+      else if (op==='view') openLibraryView(row);
+      else if (op==='trial') openTrialModal(row);
+      else if (op==='slice') openSliceModal(row);
+      else if (op==='closeSlice') confirmBox('此操作将删除此小节, 是否继续?', {onOk(){ row.hasSlice=false; row.slice='否'; renderLibraryTabs(); toast('关闭切片成功'); }});
+      else if (op==='mark') openMarkModal(row);
+    });
+  });
+  // outline/subject 查看
+  root.querySelectorAll('[data-outline-view]').forEach(b=>b.addEventListener('click', ()=>{
+    const r = OUTLINE_ROWS[Number(b.dataset.outlineView)];
+    openDialog({title:'查看', width:460, body:`${staticPlain('大纲名称', r.name)}${staticPlain('所含小节数', r.count)}${staticPlain('所属包', r.pkg)}${staticPlain('所属项目', r.project||'-')}${staticPlain('所属专业', r.major||'-')}`, footer:`<button class="el-button" data-btn="close">取 消</button>`, onMount(d,close){ d.querySelector('[data-btn=close]').onclick=close; }});
+  }));
+  root.querySelectorAll('[data-subject-view]').forEach(b=>b.addEventListener('click', ()=>{
+    const r = SUBJECT_ROWS[Number(b.dataset.subjectView)];
+    openDialog({title:'查看', width:520, body:`${staticPlain('所属科目', r.name)}${staticPlain('所含小节数', r.count)}${staticPlain('所属包', r.pkg)}${staticPlain('所属项目', r.project||'-')}${staticPlain('所属专业', r.major||'-')}${staticPlain('所属大纲', r.outline||'-')}`, footer:`<button class="el-button" data-btn="close">取 消</button>`, onMount(d,close){ d.querySelector('[data-btn=close]').onclick=close; }});
+  }));
+  // 勾选
+  root.querySelectorAll('[data-check-row]').forEach(chk=>{
+    chk.addEventListener('click', ()=>{
+      const [tab, idxStr] = chk.dataset.checkRow.split(':');
+      const idx = Number(idxStr);
+      if (tab === 'section') {
+        const row = filteredLibrary()[idx]; if (!row) return;
+        if (state.librarySelected.has(row.sid)) state.librarySelected.delete(row.sid); else state.librarySelected.add(row.sid);
+        chk.classList.toggle('checked', state.librarySelected.has(row.sid));
+      } else chk.classList.toggle('checked');
+    });
+  });
+  root.querySelectorAll('[data-check-all]').forEach(chk=>{
+    chk.addEventListener('click', ()=>{
+      const tab = chk.dataset.checkAll;
+      const on = !chk.classList.contains('checked');
+      chk.classList.toggle('checked', on);
+      if (tab === 'section') {
+        const list = filteredLibrary();
+        list.forEach(r=>{ if (on) state.librarySelected.add(r.sid); else state.librarySelected.delete(r.sid); });
+        root.querySelectorAll('#page-library [data-check-row^="section:"]').forEach(c=>c.classList.toggle('checked', on));
+      } else {
+        root.querySelectorAll(`[data-check-row^="${tab}:"]`).forEach(c=>c.classList.toggle('checked', on));
+      }
+    });
+  });
+  // 确定选择
+  root.querySelectorAll('[data-confirm-select]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const pkg = state.selectMode && state.selectMode.pkg;
+      state.selectMode = null;
+      state.librarySelected.clear();
+      switchPage('package');
+      toast(pkg ? `已保存「${pkg.name}」的目录选择` : '保存成功');
+    });
+  });
+}
+
+/* 选择目录：弹层方式选择数据（原页面版改为弹窗） */
+function openSelectDataDialog(pkg){
+  const init = pkg._selected || {outline:[], subject:[], section:[]};
+  const selected = {
+    outline: new Set(init.outline || []),
+    subject: new Set(init.subject || []),
+    section: new Set(init.section || [])
+  };
+  let activeTab = 'section';
+  let filter = {};
+  const body = `
+    <div class="select-data-modal">
+      <div class="handle-box">
+        <div class="filter-row" style="margin-bottom:14px;">
+          <div class="fcol">${selHtml('sdProject', ['全部'].concat(PROJECT_OPTS), '所属项目')}</div>
+          <div class="fcol">${selHtml('sdMajor', ['全部','临床执业医师','临床助理医师','临床化验','公卫考研','西医大二期末考试','安徽护理专升本','考研政治','考研英语','中医执业/助理医师'], '所属专业')}</div>
+          <div class="fcol">${selHtml('sdPkg', ['全部'].concat(PACKAGES.map(p=>p.name)), '所属包')}</div>
+          <div class="fcol"><div class="el-input el-input--small"><input type="text" id="sdPkgId" placeholder="录播包ID"></div></div>
+          <div class="fcol"><div class="el-input el-input--small"><input type="text" id="sdKw" placeholder="小节视频名称/vid"></div></div>
+          <div class="fcol">${selHtml('sdRel', ['全部','否','是'], '是否关联视频')}</div>
+          <div class="fcol">${selHtml('sdFree', ['全部','否','是'], '是否免费试听')}</div>
+        </div>
+        <div class="lib-actions" style="margin-bottom:8px;">
+          <button class="el-button el-button--primary" data-act="search">${icon('search')}查询</button>
+          <button class="el-button" data-act="reset">重置</button>
+        </div>
+      </div>
+      <div class="el-tabs" style="margin-top:0;">
+        <div class="el-tabs__header" style="margin-bottom:14px;"><div class="el-tabs__nav">
+          <div class="el-tabs__item" data-sdtab="outline">按大纲勾选</div>
+          <div class="el-tabs__item" data-sdtab="subject">按科目勾选</div>
+          <div class="el-tabs__item" data-sdtab="section">按小节勾选</div>
+        </div></div>
+        <div id="sdPane"></div>
+      </div>
+    </div>`;
+  const footer = `<span class="sd-count" style="flex:1;text-align:left;font-size:12px;color:#909399;">已选 0 项</span>
+    <button class="el-button" data-btn="cancel">取 消</button>
+    <button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title:'选择数据', width:1180, cls:'select-data-dialog', body, footer, onMount(dlg, close){
+    const paneEl = dlg.querySelector('#sdPane');
+    const countEl = dlg.querySelector('.sd-count');
+    const tabsEls = [...dlg.querySelectorAll('[data-sdtab]')];
+
+    function updateCount(){
+      const o = selected.outline.size, s = selected.subject.size, c = selected.section.size;
+      countEl.textContent = `已选 ${o + s + c} 项（大纲 ${o} / 科目 ${s} / 小节 ${c}）`;
+    }
+    function getFilteredRows(type){
+      if (type === 'section') {
+        return LIBRARY.filter(r=>{
+          if (filter.project && filter.project !== '全部' && r.project !== filter.project) return false;
+          if (filter.major && filter.major !== '全部' && r.major !== filter.major) return false;
+          if (filter.pkg && filter.pkg !== '全部' && r.pkgName.replace(/，$/,'') !== filter.pkg.replace(/，$/,'')) return false;
+          if (filter.pkgId && !String(r.pkgId).includes(filter.pkgId)) return false;
+          if (filter.kw && !(r.name.includes(filter.kw) || r.vid.includes(filter.kw) || r.sid.includes(filter.kw))) return false;
+          if (filter.rel && filter.rel !== '全部' && r.hasSlice !== (filter.rel === '是')) return false;
+          if (filter.free && filter.free !== '全部' && r.free !== filter.free) return false;
+          return true;
+        });
+      }
+      const src = type === 'outline' ? OUTLINE_ROWS : SUBJECT_ROWS;
+      return src.filter(r=>{
+        if (filter.project && filter.project !== '全部' && r.project !== filter.project) return false;
+        if (filter.major && filter.major !== '全部' && r.major !== filter.major) return false;
+        if (filter.pkg && filter.pkg !== '全部' && !r.pkg.includes(filter.pkg)) return false;
+        if (filter.pkgId) {
+          const names = PACKAGES.filter(p => String(p.id).includes(filter.pkgId)).map(p => p.name);
+          if (!names.some(n => r.pkg.includes(n))) return false;
+        }
+        if (filter.kw && !r.name.includes(filter.kw)) return false;
+        return true;
+      });
+    }
+    function keyOf(type, row){
+      return type === 'section' ? row.sid : String(row.seq);
+    }
+    function allSelected(type, rows){
+      return rows.length > 0 && rows.every(r=>selected[type].has(keyOf(type, r)));
+    }
+    function viewRow(type, key){
+      if (type === 'outline') {
+        const r = OUTLINE_ROWS.find(x=>String(x.seq) === key); if (!r) return;
+        openDialog({title:'查看', width:460, body:`${staticPlain('大纲名称', r.name)}${staticPlain('所含小节数', r.count)}${staticPlain('所属包', r.pkg)}${staticPlain('所属项目', r.project||'-')}${staticPlain('所属专业', r.major||'-')}`, footer:`<button class="el-button" data-btn="close">取 消</button>`, onMount(d, c){ d.querySelector('[data-btn=close]').onclick = c; }});
+      } else if (type === 'subject') {
+        const r = SUBJECT_ROWS.find(x=>String(x.seq) === key); if (!r) return;
+        openDialog({title:'查看', width:520, body:`${staticPlain('所属科目', r.name)}${staticPlain('所含小节数', r.count)}${staticPlain('所属包', r.pkg)}${staticPlain('所属项目', r.project||'-')}${staticPlain('所属专业', r.major||'-')}${staticPlain('所属大纲', r.outline||'-')}`, footer:`<button class="el-button" data-btn="close">取 消</button>`, onMount(d, c){ d.querySelector('[data-btn=close]').onclick = c; }});
+      } else {
+        const r = LIBRARY.find(x=>x.sid === key); if (!r) return;
+        openLibraryView(r);
+      }
+    }
+    function tableHtml(type, rows){
+      const heads = type === 'outline'
+        ? `<th style="width:56px">序号</th><th style="width:140px">大纲名称</th><th style="width:90px">所含小节数</th><th style="width:160px">所属包</th><th style="width:110px">所属项目</th><th style="width:160px">所属专业</th>`
+        : type === 'subject'
+          ? `<th style="width:56px">序号</th><th style="width:130px">所属科目</th><th style="width:90px">所含小节数</th><th style="width:220px">所属包</th><th style="width:100px">所属项目</th><th style="width:150px">所属专业</th><th style="width:100px">所属大纲</th>`
+          : `<th style="width:48px">序号</th><th style="width:80px">小节id</th><th style="width:80px">小节名称</th><th style="width:80px">所属项目</th><th style="width:80px">所属专业</th><th style="width:80px">所属大纲</th><th style="width:80px">所属科目</th><th style="width:80px">所属包</th><th style="width:80px">标记</th><th style="width:80px">时长(分)</th><th style="width:80px">类型</th><th style="width:80px">是否关联切片</th><th style="width:80px">上传时间</th><th style="width:80px">是否免费试听</th>`;
+      const minW = type === 'outline' ? 820 : type === 'subject' ? 980 : 1436;
+      const colCount = type === 'outline' ? 8 : type === 'subject' ? 9 : 16;
+      let bodyRows = '';
+      if (!rows.length) {
+        bodyRows = `<tr class="empty-row"><td colspan="${colCount}">暂无数据</td></tr>`;
+      } else if (type === 'outline') {
+        bodyRows = rows.map((r, i)=>`<tr>
+          <td class="check-cell"><span class="chk ${selected.outline.has(String(r.seq))?'checked':''}" data-sd-check="outline:${r.seq}"></span></td>
+          <td>${i+1}</td><td>${esc(r.name)}</td><td>${r.count}</td><td>${esc(r.pkg)}</td><td>${esc(r.project)||''}</td><td>${esc(r.major)||''}</td>
+          <td class="op-cell" style="width:90px;min-width:90px"><div class="op-btns"><button class="el-button el-button--primary" data-sd-view="outline:${r.seq}">查看</button></div></td>
+        </tr>`).join('');
+      } else if (type === 'subject') {
+        bodyRows = rows.map((r, i)=>`<tr>
+          <td class="check-cell"><span class="chk ${selected.subject.has(String(r.seq))?'checked':''}" data-sd-check="subject:${r.seq}"></span></td>
+          <td>${i+1}</td><td>${esc(r.name)}</td><td>${r.count}</td><td>${esc(r.pkg)}</td><td>${esc(r.project)||''}</td><td>${esc(r.major)||''}</td><td>${esc(r.outline)||''}</td>
+          <td class="op-cell" style="width:90px;min-width:90px"><div class="op-btns"><button class="el-button el-button--primary" data-sd-view="subject:${r.seq}">查看</button></div></td>
+        </tr>`).join('');
+      } else {
+        bodyRows = rows.map((r, i)=>`<tr>
+          <td class="check-cell"><span class="chk ${selected.section.has(r.sid)?'checked':''}" data-sd-check="section:${r.sid}"></span></td>
+          <td>${i+1}</td><td>${esc(r.sid)}</td><td><div class="cell-sub">${esc(r.name)}</div><div class="vidline">${esc(r.vid)}</div></td>
+          <td>${esc(r.project)}</td><td>${esc(r.major)}</td><td>${esc(r.outline)||''}</td><td>${esc(r.subject)||''}</td>
+          <td><div class="pkg-cell"><span class="pid">${esc(r.pkgId)}</span><span class="pname">${esc(r.pkgName)}</span></div></td>
+          <td>${esc(r.mark)||''}</td><td>${esc(r.dur)}</td><td>${esc(r.type)}</td><td>${esc(r.slice)}</td><td>${esc(r.upload)}</td><td>${esc(r.free)}</td>
+          <td class="op-cell" style="width:90px;min-width:90px"><div class="op-btns"><button class="el-button el-button--primary" data-sd-view="section:${r.sid}">查看</button></div></td>
+        </tr>`).join('');
+      }
+      return `<div class="table-scroll" style="max-height:46vh;overflow-y:auto;"><table class="el-table" style="min-width:${minW}px;">
+        <thead><tr>
+          <th class="check-cell" style="width:48px"><span class="chk ${allSelected(type, rows)?'checked':''}" data-sd-check-all="${type}"></span></th>
+          ${heads}
+          <th class="op-cell thead-op" style="width:90px;min-width:90px">操作</th>
+        </tr></thead>
+        <tbody>${bodyRows}</tbody>
+      </table></div>
+      <div class="pagination" style="margin-top:14px;">
+        <button class="pg-btn" disabled>${icon('arrowLeft','ico')}</button>
+        <button class="pg-btn active">1</button>
+        <button class="pg-btn">2</button>
+        <button class="pg-btn">3</button>
+        <button class="pg-btn">${icon('arrowRight','ico')}</button>
+        <span class="pg-total">共 ${rows.length} 条</span>
+      </div>`;
+    }
+    function bindPane(){
+      paneEl.querySelectorAll('[data-sd-check]').forEach(chk=>{
+        chk.addEventListener('click', ()=>{
+          const [type, key] = chk.dataset.sdCheck.split(':');
+          if (selected[type].has(key)) selected[type].delete(key); else selected[type].add(key);
+          chk.classList.toggle('checked', selected[type].has(key));
+          const all = paneEl.querySelector('[data-sd-check-all]');
+          if (all) {
+            const rows = getFilteredRows(type);
+            all.classList.toggle('checked', allSelected(type, rows));
+          }
+          updateCount();
+        });
+      });
+      const allChk = paneEl.querySelector('[data-sd-check-all]');
+      if (allChk) {
+        allChk.addEventListener('click', ()=>{
+          const type = allChk.dataset.sdCheckAll;
+          const rows = getFilteredRows(type);
+          const turnOn = !allChk.classList.contains('checked');
+          rows.forEach(r=>{ const k = keyOf(type, r); if (turnOn) selected[type].add(k); else selected[type].delete(k); });
+          renderPane();
+        });
+      }
+      paneEl.querySelectorAll('[data-sd-view]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          e.stopPropagation();
+          const [type, key] = btn.dataset.sdView.split(':');
+          viewRow(type, key);
+        });
+      });
+    }
+    function renderPane(){
+      tabsEls.forEach(t=>t.classList.toggle('is-active', t.dataset.sdtab === activeTab));
+      const rows = getFilteredRows(activeTab);
+      paneEl.innerHTML = tableHtml(activeTab, rows);
+      bindPane();
+      updateCount();
+    }
+    tabsEls.forEach(t=>t.addEventListener('click', ()=>{
+      activeTab = t.dataset.sdtab;
+      renderPane();
+    }));
+    dlg.querySelector('[data-act=search]').addEventListener('click', ()=>{
+      filter = {
+        project: getSelectVal('sdProject'), major: getSelectVal('sdMajor'), pkg: getSelectVal('sdPkg'),
+        pkgId: dlg.querySelector('#sdPkgId').value.trim(),
+        kw: dlg.querySelector('#sdKw').value.trim(), rel: getSelectVal('sdRel'), free: getSelectVal('sdFree')
+      };
+      renderPane();
+    });
+    dlg.querySelector('[data-act=reset]').addEventListener('click', ()=>{
+      filter = {};
+      dlg.querySelector('#sdKw').value = '';
+      dlg.querySelector('#sdPkgId').value = '';
+      ['sdProject','sdMajor','sdPkg','sdRel','sdFree'].forEach(id=>{
+        const el = dlg.querySelector('#' + id);
+        if (el) setSelectVal(el, '');
+      });
+      renderPane();
+    });
+    dlg.querySelector('#sdKw').addEventListener('keydown', (e)=>{ if (e.key === 'Enter') dlg.querySelector('[data-act=search]').click(); });
+    dlg.querySelector('#sdPkgId').addEventListener('keydown', (e)=>{ if (e.key === 'Enter') dlg.querySelector('[data-act=search]').click(); });
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      pkg._selected = {
+        outline: [...selected.outline],
+        subject: [...selected.subject],
+        section: [...selected.section]
+      };
+      if (selected.section.size > 0) pkg.count = selected.section.size;
+      renderPackageRows();
+      const total = selected.outline.size + selected.subject.size + selected.section.size;
+      toast(`已选择 ${total} 项数据`);
+      close();
+    });
+    renderPane();
+  }});
+}
+function enterSelectMode(pkg){ openSelectDataDialog(pkg); }
+
+/* 编辑小节 */
+function ensureLibraryFiles(row){
+  if (!row.files) {
+    const safe = String(row.name || '小节').replace(/\s+/g, '');
+    row.files = {
+      courseware: `课件-${safe}-${row.sid}.pdf`,
+      transcript: `口播稿-${safe}-${row.sid}.docx`,
+      handout: `讲义-${safe}-${row.sid}.pdf`
+    };
+  }
+  return row.files;
+}
+function openLibraryEdit(row){
+  const files = ensureLibraryFiles(row);
+  const body = `
+    ${staticPlain('所属项目', row.project)}
+    ${staticPlain('所属专业', row.major)}
+    <div class="el-form-item"><div class="el-form-item__label req">所属科目</div><div class="el-form-item__content">${selHtml('leSubject',['科目1','科目2','科目3','科目-1','大纲1'], '请选择', row.subject||'')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label req">视频课名称</div><div class="el-form-item__content"><div class="el-input"><input id="leName" placeholder="请输入课程名称" value="${esc(row.name)}"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">视频简介</div><div class="el-form-item__content"><textarea class="el-textarea" id="leDesc" placeholder="请输入正文">${esc(row.desc || '')}</textarea></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">服务类型</div><div class="el-form-item__content">${radioGroup('leService',[{label:'cc视频',value:'1'},{label:'保利威',value:'2'}], row.service || '1')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">关联讲师</div><div class="el-form-item__content">${selHtml('leTeacher',['昭昭老师','吃饭','侯老师','梁老师'],'请选择', row.teacher || '昭昭老师')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">视频ID</div><div class="el-form-item__content"><div class="el-input"><input id="leVid" placeholder="请输入视频ID" value="${esc(row.vid)}"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">不加密视频ID</div><div class="el-form-item__content"><div class="el-input"><input placeholder="请输入视频ID"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">视频时长</div><div class="el-form-item__content"><div class="form-readonly">${esc(row.dur)}</div></div></div>
+    ${uploadFieldHtml('上传课件', '.doc,.docx,.pdf,.ppt,.jpg', '支持.doc .docx .pdf .ppt .jpg；小于20M', 'courseware', files.courseware || '')}
+    ${uploadFieldHtml('上传口播稿', '.doc,.docx,.pdf,.txt', '支持.doc .docx .pdf .txt；小于20M', 'transcript', files.transcript || '')}
+    ${uploadFieldHtml('上传讲义', '.doc,.docx,.pdf,.ppt', '支持.doc .docx .pdf .ppt；小于20M', 'handout', files.handout || '')}`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title:'编辑小节', width:440, body, footer, onMount(dlg, close){
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      const name = dlg.querySelector('#leName').value.trim();
+      if(!name) return toast('请输入视频课名称','error');
+      row.name = name; row.vid = dlg.querySelector('#leVid').value.trim() || row.vid;
+      row.desc = dlg.querySelector('#leDesc').value.trim();
+      row.service = getRadioVal(dlg, 'leService') || row.service || '1';
+      row.teacher = getSelectVal('leTeacher') || row.teacher || '昭昭老师';
+      row.files = getUploadFiles(dlg);
+      renderLibraryTabs(); toast('修改成功'); close();
+    });
+  }});
+}
+
+/* 查看小节 */
+function openLibraryView(row){
+  const files = ensureLibraryFiles(row);
+  const body = `
+    ${staticPlain('所属项目', row.project)}
+    ${staticPlain('所属专业', row.major)}
+    ${staticPlain('所属大纲', row.outline||'')}
+    ${staticPlain('所属科目', row.subject||'')}
+    ${staticPlain('视频课名称', row.name)}
+    ${staticPlain('视频简介', row.desc || '')}
+    <div class="el-form-item"><div class="el-form-item__label">服务类型</div><div class="el-form-item__content">${radioGroup('lvService',[{label:'cc视频',value:'1'},{label:'保利威',value:'2'}], row.service || '1', {disabled:true})}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">关联讲师</div><div class="el-form-item__content">${selHtml('lvTeacher',['昭昭老师','吃饭','侯老师','梁老师'],'请选择', row.teacher || '昭昭老师','disabled')}</div></div>
+    ${staticPlain('视频ID', row.vid)}
+    ${staticPlain('不加密视频ID', '')}
+    ${staticPlain('视频时长', row.dur)}
+    ${staticPlain('上传课件', files.courseware || '-')}
+    ${staticPlain('上传口播稿', files.transcript || '-')}
+    ${staticPlain('上传讲义', files.handout || '-')}`;
+  const footer = `<button class="el-button" data-btn="close">取 消</button>`;
+  openDialog({title:'小节', width:440, body, footer, onMount(dlg, close){ dlg.querySelector('[data-btn=close]').addEventListener('click', close); }});
+}
+
+/* 设置免费试听 */
+function openTrialModal(row){
+  const body = `
+    <div class="el-form-item"><div class="el-form-item__label">封面图</div><div class="el-form-item__content">
+      <div class="upload-btns"><button class="el-button" type="button">选择本地图片</button><button class="el-button" type="button">上传到服务器</button></div>
+      <div class="hint">只能上传jpg/png文件，且不超过3M</div>
+    </div></div>
+    <div class="el-form-item"><div class="el-form-item__label">设置试听</div><div class="el-form-item__content">${radioGroup('trFree',[{label:'是',value:'是'},{label:'否',value:'否'}], row.free||'否')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">配置推荐</div><div class="el-form-item__content">${selHtml('trRec',['首页推荐','分类推荐','不配置'], '请选择')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">虚拟观看人数</div><div class="el-form-item__content"><div class="el-input"><input type="number" placeholder="请输入虚拟观看人数"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label">关联平台</div><div class="el-form-item__content">${selHtml('trPlatform',['APP','PC','小程序'], '请选择')}</div></div>
+    <div class="el-form-item"><div class="el-form-item__label">排序</div><div class="el-form-item__content"><div class="el-input"><input type="text" placeholder="请输入排序"></div></div></div>
+    <div class="el-form-item"><div class="el-form-item__label"></div><div class="el-form-item__content">
+      <div class="hint" style="margin-top:0;">已选择的推荐班型</div>
+      <table class="mini-table" style="margin-top:6px;"><thead><tr><th>班型名称</th><th style="width:90px">排序</th></tr></thead><tbody><tr><td class="cell-gray">暂无数据</td><td></td></tr></tbody></table>
+    </div></div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title:'设置', width:480, body, footer, onMount(dlg, close){
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      row.free = getRadioVal(dlg,'trFree') || '否'; renderLibraryTabs(); toast('设置成功'); close();
+    });
+  }});
+}
+
+/* 设置切片视频 */
+function openSliceModal(row){
+  let slices = SLICE_ROWS.map(s=>({...s}));
+  const renderSliceTable = (dlg)=>{
+    const wrap = dlg.querySelector('.slice-table-wrap');
+    if (!slices.length) { wrap.innerHTML = `<div class="dir-empty">暂无数据</div>`; return; }
+    wrap.innerHTML = `<div class="table-scroll" style="max-height:330px;overflow:auto;">
+      <table class="el-table" style="min-width:1350px;">
+        <thead><tr>
+          <th style="width:60px">排序</th><th style="width:84px">切片视频id</th><th style="width:170px">视频vid</th>
+          <th style="width:70px">项目</th><th style="width:130px">专业</th><th style="width:84px">类型</th>
+          <th style="width:170px">后台名称/前台名称</th><th style="width:70px">状态</th><th style="width:76px">内容id</th>
+          <th style="width:180px">内容名称/简介</th><th style="width:150px">关联内容</th>
+          <th style="width:200px">切片视频创建/更新</th><th style="width:200px">内容创建/更新</th><th style="width:80px">操作</th>
+        </tr></thead>
+        <tbody>${slices.map((s,i)=>`<tr>
+          <td>${esc(s.sort)||''}</td><td>${esc(s.id)}</td><td>${esc(s.vid)}</td><td>${esc(s.project)}</td><td>${esc(s.major)}</td>
+          <td>${esc(s.type)}</td><td>${esc(s.name)}<br>${esc(s.name)}</td><td>${esc(s.status)}</td><td>${esc(s.cid)}</td>
+          <td>${esc(s.cname)}<br>${esc(s.cname)}</td><td>${esc(s.rel)}</td><td>${esc(s.sv)}</td><td>${esc(s.cv)}</td>
+          <td><button class="el-button el-button--danger" style="height:26px;padding:0 10px;" data-slice-del="${i}">删除</button></td>
+        </tr>`).join('')}</tbody>
+      </table></div>`;
+    wrap.querySelectorAll('[data-slice-del]').forEach(b=>b.addEventListener('click', ()=>{
+      slices.splice(Number(b.dataset.sliceDel),1); renderSliceTable(dlg); updateLabel(dlg);
+    }));
+  };
+  const updateLabel = (dlg)=>{ const el=dlg.querySelector('.slice-selected-count'); if(el) el.textContent = slices.length ? `已选择：${slices.length}` : '已选择：'; };
+  const body = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+      <span class="slice-selected-count" style="font-size:13px;color:#606266;">已选择：</span>
+      <button class="el-button el-button--primary" data-act="pick">选择切片视频</button>
+    </div>
+    <div class="slice-table-wrap"></div>
+    <div class="hint" style="margin-top:14px;font-size:12px;color:#909399;line-height:1.7;">备注：已选视频必须包含当前小节视频的vid（${esc(row.vid)}）</div>`;
+  const footer = `<button class="el-button el-button--primary" data-btn="save">保存</button>`;
+  openDialog({title:'设置切片视频', width:760, body, footer, onMount(dlg, close){
+    renderSliceTable(dlg); updateLabel(dlg);
+    dlg.querySelector('[data-act=pick]').addEventListener('click', ()=>{
+      openSlicePicker((picked)=>{
+        picked.forEach(p=>{ if(!slices.find(s=>s.id===p.id)) slices.push(p); });
+        renderSliceTable(dlg); updateLabel(dlg);
+      });
+    });
+    dlg.querySelector('[data-btn=save]').addEventListener('click', ()=>{
+      row.hasSlice = slices.length>0;
+      row.slice = slices.length ? `是(${slices.length})` : '否';
+      renderLibraryTabs(); toast('保存成功'); close();
+    });
+  }});
+}
+function openSlicePicker(onPick){
+  const candidates = SLICE_ROWS.map(s=>({...s, id:String(Number(s.id)+500)}));
+  const selected = new Set();
+  const body = `<div class="table-scroll" style="max-height:340px;overflow:auto;"><table class="el-table" style="min-width:620px;">
+    <thead><tr><th class="check-cell"></th><th>切片视频id</th><th>视频vid</th><th>项目</th><th>专业</th><th>后台名称</th><th>状态</th></tr></thead>
+    <tbody>${candidates.map((s,i)=>`<tr><td class="check-cell"><span class="chk" data-sp="${i}"></span></td><td>${esc(s.id)}</td><td>${esc(s.vid)}</td><td>${esc(s.project)}</td><td>${esc(s.major)}</td><td>${esc(s.name)}</td><td>${esc(s.status)}</td></tr>`).join('')}</tbody>
+  </table></div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title:'选择切片视频', width:680, body, footer, onMount(dlg, close){
+    dlg.querySelectorAll('[data-sp]').forEach(c=>c.addEventListener('click', ()=>{
+      const i = Number(c.dataset.sp);
+      if(selected.has(i)) selected.delete(i); else selected.add(i);
+      c.classList.toggle('checked', selected.has(i));
+    }));
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{
+      onPick([...selected].map(i=>candidates[i])); close();
+    });
+  }});
+}
+
+/* 标记 */
+function openMarkModal(row){
+  const body = `
+    <div class="el-form-item"><div class="el-form-item__label">APP端答题卡icon</div>
+      <div class="el-form-item__content">
+        <div class="upload-inline"><button class="el-button" type="button">上传</button></div>
+        <div class="hint">配置后当前试题在APP答题卡页将显示icon图，仅能显示一个</div>
+      </div>
+    </div>`;
+  const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
+  openDialog({title:'试题标记', width:680, body, footer, onMount(dlg, close){
+    dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
+    dlg.querySelector('[data-btn=ok]').addEventListener('click', ()=>{ toast('保存成功'); close(); });
+  }});
+}
+
+/* ============================================================
+ * 启动
+ * ============================================================ */
+renderSidebar();
+renderTags();
+if (window.innerWidth < 1100) {
+  document.getElementById('sidebar').classList.add('collapsed');
+  document.getElementById('contentBox').classList.add('collapsed');
+}
+// 预置 select 绑定在页面渲染完成后进行
+switchPage('package');
+</script>
+</body>
+</html>
