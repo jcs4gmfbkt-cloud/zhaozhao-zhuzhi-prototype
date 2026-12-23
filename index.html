@@ -553,6 +553,7 @@
   .pv-note .l{font-size:8.5px;color:#6E7078;line-height:1.7;margin-top:3px;}
   .pv-note .img{height:34px;background:#E8EEF6;border-radius:3px;margin-top:5px;}
   .tpl-foot{flex:none;padding:8px 16px 12px;border-top:1px solid #F2F3F6;}
+  .tpl-lock-tip{font-size:9.5px;color:#E08A4C;text-align:center;margin-top:8px;line-height:1.5;}
   .note-empty{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 30px 55px;}
   .note-empty-ico{width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#FFF2EE,#FFE4DE);display:grid;place-items:center;font-size:28px;color:#F2473B;box-shadow:0 8px 22px rgba(242,71,59,.14);margin-bottom:16px;}
   .note-empty-title{font-size:18px;font-weight:800;color:#17181C;}
@@ -1894,6 +1895,7 @@
                 <div class="tpl-foot">
                   <button class="gen-btn" id="genNoteBtn" style="margin-top:0">生成该笔记</button>
                   <div class="aiv-tip" id="genTimeTip">大约需要 0-4 分钟</div>
+                  <div class="tpl-lock-tip" id="genLockTip">选择模板后不可更改，生成后不可重新生成</div>
                 </div>
                 </div>
               </div>
@@ -2648,6 +2650,9 @@
     videoNoteId = null;
     noteEditing = false;
     qCards = [];
+    // 切换章节后恢复「AI 笔记」入口（首次进入模板页时该入口位于隐藏的正文工具行内）
+    const aiChip = document.querySelector('.ai-chip[data-ai="note"]');
+    if (aiChip) aiChip.style.display = '';
     if (noteScroll) {
       noteScroll.innerHTML = '';
       noteScroll.setAttribute('contenteditable', 'false');
@@ -2713,10 +2718,10 @@
   });
   if (tplPreview) tplPreview.innerHTML = TPL_PREVIEW.rich;
 
-  // 生成 / 重新生成笔记（按模板切换内容）
+  // 生成笔记（按模板生成一次；模板选定后不可更改、不可重新生成）
   const genNoteBtn = document.getElementById('genNoteBtn');
   genNoteBtn.addEventListener('click', () => {
-    if (genNoteBtn.disabled) return;
+    if (genNoteBtn.disabled || noteGenerated) return;
     const sel = document.querySelector('#ai-note .tpl.on');
     const tplKey = sel ? sel.dataset.tpl : 'rich';
     const name = sel ? sel.querySelector('.tpl-name').textContent : '图文笔记';
@@ -2733,6 +2738,8 @@
       const wasGenerated = noteGenerated;
       noteGenerated = true;
       currentNoteTpl = tplKey;
+      // 模板选定并生成后不可更改 / 重新生成：隐藏工具行「AI 笔记」入口
+      document.querySelectorAll('.ai-chip[data-ai="note"]').forEach(c => { c.style.display = 'none'; });
       // 展示生成后的笔记内容（按模板切换 HTML）
       const wrap = document.getElementById('noteContentWrap');
       if (wrap) wrap.classList.add('show');
@@ -3525,6 +3532,7 @@
     try {
       noteGenerated = true;
       currentNoteTpl = tplKey;
+      document.querySelectorAll('.ai-chip[data-ai="note"]').forEach(c => { c.style.display = 'none'; });
       const wrap = document.getElementById('noteContentWrap');
       const empty = document.getElementById('noteEmptyEntry');
       if (empty) empty.style.display = 'none';
@@ -4481,16 +4489,16 @@
   Object.assign(PRD_V4, {
     'sheet-note': `
       <h4>一、功能概述</h4>
-      <p>本节「AI 笔记」是视频学习页的核心学习工具：支持边看视频边阅读笔记、编辑并自动保存、选择模板生成 / 重新生成 AI 笔记、在编辑态按模块插入 AI 题、导出 PDF、分享到微信好友 / 朋友圈 / QQ。笔记内容与「我的笔记 → 课程 → 全科主治301 → AI 笔记」双向同步。</p>
+      <p>本节「AI 笔记」是视频学习页的核心学习工具：支持边看视频边阅读笔记、编辑并自动保存、选择模板生成 AI 笔记（模板选定后不可更改、不可重新生成）、在编辑态按模块插入 AI 题、导出 PDF、分享到微信好友 / 朋友圈 / QQ。笔记内容与「我的笔记 → 课程 → 全科主治301 → AI 笔记」双向同步。</p>
       <h4>二、页面结构与状态</h4>
       <table>
         <tr><th>状态 / 区域</th><th>说明</th></tr>
-        <tr><td><b>未生成 · 选择模板态</b></td><td>进入笔记 Tab 且未生成笔记时，直接展示模板选择页，不再展示「AI 笔记」空态引导页与「生成笔记」入口。内容为：标题「AI 笔记模板选择」、三个模板卡片（图文 / 大纲 / 文稿）、模板预览、主按钮「生成该笔记」、提示「大约需要 0-4 分钟」；未生成时模板页不显示关闭按钮，用户直接选模板并生成笔记。</td></tr>
+        <tr><td><b>未生成 · 选择模板态</b></td><td>进入笔记 Tab 且未生成笔记时，直接展示模板选择页，不再展示「AI 笔记」空态引导页与「生成笔记」入口。内容为：标题「AI 笔记模板选择」、三个模板卡片（图文 / 大纲 / 文稿）、模板预览、主按钮「生成该笔记」；按钮下方依次显示小字提示「大约需要 0-4 分钟」与「选择模板后不可更改，生成后不可重新生成」。未生成时模板页不显示关闭按钮，用户直接选模板并生成笔记。</td></tr>
         <tr><td><b>已生成态</b></td><td>自上而下：工具行 → 标题行 → 正文滚动区 → 底部保存时间「保存于 HH:MM」。</td></tr>
-        <tr><td><b>工具行</b></td><td>左侧「AI 笔记」入口；右侧依次为「导出」「分享」按钮；不展示「AI 出题」入口。</td></tr>
+        <tr><td><b>工具行</b></td><td>右侧展示「导出」「分享」按钮；不展示「AI 出题」入口。左侧「AI 笔记」入口仅在生成前的模板选择流程中使用：笔记生成完成后隐藏，不支持再次进入模板页或重新生成。</td></tr>
         <tr><td><b>标题行</b></td><td>左侧笔记标题（小节名 + 「_笔记」，带序号，如「1、类风湿关节炎_笔记」）；右侧「编辑」按钮。</td></tr>
         <tr><td><b>正文区</b></td><td>按大标题（如「一、风湿疾病开篇」「二、临床表现」）划分模块，包含小标题、时间戳、课件截图、要点列表及已插入的 AI 题卡。</td></tr>
-        <tr><td><b>AI 笔记模板页</b></td><td>标题为「AI 笔记模板选择」（未生成）或「AI 笔记 · 修改模板重新生成」（已生成）；提供图文笔记 / 大纲笔记 / 文稿笔记三个模板卡片与示例预览；主按钮「生成该笔记」或「重新生成笔记」。未生成时为笔记页默认内容且隐藏关闭按钮；已生成后点击工具行「AI 笔记」打开，显示关闭按钮可返回笔记正文。</td></tr>
+        <tr><td><b>AI 笔记模板页</b></td><td>标题为「AI 笔记模板选择」；提供图文笔记 / 大纲笔记 / 文稿笔记三个模板卡片与示例预览；主按钮「生成该笔记」，按钮下方小字提示「选择模板后不可更改，生成后不可重新生成」。模板页仅在笔记生成前存在（为笔记页默认内容），不显示关闭按钮；生成完成后不再提供模板页入口。</td></tr>
       </table>
       <h4>三、字段、文案与取值规则</h4>
       <table>
@@ -4498,7 +4506,7 @@
         <tr><td><b>笔记标题</b></td><td>取视频小节名称 + 后缀「_笔记」；「1、」为小节序号。示例：「1、类风湿关节炎_笔记」。</td></tr>
         <tr><td><b>编辑按钮</b></td><td>未编辑时显示「编辑」；进入编辑态后按钮隐藏，不提供「保存」「完成」按钮。失焦自动保存后重新显示。</td></tr>
         <tr><td><b>三个模板</b></td><td>固定为：图文笔记（知识点文字搭配重点课件）、大纲笔记（思维导图搭配简练大纲）、文稿笔记（纯文字，提取讲课重点内容）。默认模板：图文笔记。</td></tr>
-        <tr><td><b>生成按钮</b></td><td>进入页面直接展示模板选择页，无需先点击「生成笔记」；首次按钮为「生成该笔记」，已生成后为「重新生成笔记」；生成中按钮禁用并显示「生成中…」；页面提示「笔记生成中…」。完成后关闭模板页并渲染笔记内容、更新保存时间。</td></tr>
+        <tr><td><b>生成按钮</b></td><td>进入页面直接展示模板选择页，无需先点击「生成笔记」；按钮文案固定为「生成该笔记」；生成中按钮禁用并显示「生成中…」；页面提示「笔记生成中…」。按钮下方小字提示「选择模板后不可更改，生成后不可重新生成」。完成后关闭模板页并渲染笔记内容、更新保存时间，同时隐藏「AI 笔记」入口。</td></tr>
         <tr><td><b>知识点强化按钮（原「AI 插题」）</b></td><td>仅编辑态且光标位于某个模块内时，在光标外侧悬浮显示「＋ 知识点强化」；右侧计数「N/6」= 当前模块内 AI 题卡数 / 单模块上限 6。仅文案调整为「知识点强化」，生成题卡与插入功能不变。</td></tr>
         <tr><td><b>题卡</b></td><td>包含题干、A–D 选项、答案、解析；操作：放弃 / 重新生成 / 复制 / 插入。插入后显示「✓ 已插入笔记」与「删除」。</td></tr>
         <tr><td><b>保存时间</b></td><td>格式「保存于 HH:MM」；生成、重新生成、自动保存、回看加载时更新。</td></tr>
@@ -4514,7 +4522,7 @@
       <h4>四、交互流程</h4>
       <ol>
         <li><b>首次生成笔记</b>：进入笔记 Tab → 未生成时直接展示模板选择页（无「AI 笔记」空态引导、「生成笔记」按钮这一步，模板页无关闭按钮）→ 选择图文 / 大纲 / 文稿模板 → 点「生成该笔记」→ 显示「笔记生成中…」→ 完成后渲染所选模板内容、更新保存时间，并同步生成「我的笔记 → 课程 → 全科主治301 → AI 笔记」数据。</li>
-        <li><b>修改模板 / 重新生成</b>：已生成笔记后，点击工具行「AI 笔记」→ 模板页当前模板默认选中 → 切换模板 → 点「重新生成笔记」→ 按新模板重新生成并替换正文，同步更新我的笔记中的模板、内容与时间。</li>
+        <li><b>模板锁定</b>：模板仅在生成前可选；点击「生成该笔记」并生成完成后，模板与笔记内容确定，不可修改模板、不可重新生成；工具行「AI 笔记」按钮隐藏，不再提供模板页入口。</li>
         <li><b>阅读与定位</b>：点击时间戳或课件截图 → 视频跳到对应时间点，弹层不关闭。</li>
         <li><b>编辑与自动保存</b>：点「编辑」→ 正文变为可编辑（仅支持文字修改），编辑按钮隐藏；光标移出笔记 → 自动保存并提示「笔记已保存」，更新「保存于 HH:MM」，编辑按钮恢复显示；同时同步更新我的笔记中该 AI 笔记的章节内容、摘要与时间。</li>
         <li><b>落点式知识点强化（原「AI 插题」）</b>：编辑态将光标置于目标大模块内任意位置（大标题、小标题或正文）→ 光标外出现「＋ 知识点强化」→ 点击 → 显示「题目生成中…」→ 生成 1–3 道题并插入到该大模块底部（下一个大标题之前）。例：在「一、风湿疾病开篇」下任意位置点击知识点强化，题卡显示在「一、风湿疾病开篇」模块末尾、「二、临床表现」大标题之前。</li>
@@ -4530,8 +4538,8 @@
         <li><b>删除二次确认</b>：已插入题卡的「删除」为危险操作，点击后弹出二次确认弹窗，只显示主标题「确认删除吗？」与按钮「取消」「确认删除」（无副标题说明）。点「取消」或点击遮罩关闭弹窗、保留题卡；仅点「确认删除」才真正移除题卡、减少该模块 AI 题数并提示「已删除本题，可继续生成」。</li>
         <li><b>模块互不影响</b>：各模块独立计数，切换光标所在模块时悬浮按钮计数随模块切换；切换章节清空本节题卡、计数归零。</li>
         <li><b>编辑范围</b>：只支持文字修改，不提供加粗、颜色等格式工具；题卡不可编辑，避免误改；无「保存 / 完成」按钮，统一失焦自动保存。</li>
-        <li><b>模板与内容</b>：三个模板对应三套内容结构（图文 / 大纲 / 文稿）；重新生成会整体替换当前正文；模板切换后同步更新我的笔记中的模板标识。</li>
-        <li><b>与我的笔记同步</b>：视频页生成笔记、重新生成、编辑自动保存时，均更新「我的笔记 → 课程 → 全科主治301 → AI 笔记」的标题、所在小节、模板、时间（YYYY-MM-DD HH:mm:ss）、章节内容与摘要；我的笔记中的「回看」回到本节并展示对应模板的笔记。</li>
+        <li><b>模板与内容</b>：三个模板对应三套内容结构（图文 / 大纲 / 文稿），默认选中图文笔记；模板一经生成不可更改、不可重新生成；生成后同步更新我的笔记中的模板标识，并隐藏工具行「AI 笔记」入口。</li>
+        <li><b>与我的笔记同步</b>：视频页生成笔记、编辑自动保存时，均更新「我的笔记 → 课程 → 全科主治301 → AI 笔记」的标题、所在小节、模板、时间（YYYY-MM-DD HH:mm:ss）、章节内容与摘要；我的笔记中的「回看」回到本节并展示对应模板的笔记。</li>
         <li><b>导出与分享</b>：导出文案固定为上述两步提示；分享前必须同步最新笔记数据，确保被分享人看到的是当前版本；分享交互与「我的笔记」中的 AI 笔记卡片一致。</li>
       </ol>
       <h4>六、异常与边界</h4>
@@ -4547,8 +4555,8 @@
       </ul>
       <h4>七、数据与联动（开发说明）</h4>
       <ul>
-        <li><b>模板内容</b>：三套模板 HTML 分别对应 rich（图文）/ outline（大纲）/ text（文稿），生成或重新生成时替换 #noteScroll 内容并重置 qCards、模块 ID、插入态与编辑态。</li>
-        <li><b>同步字段</b>：生成 / 重新生成 / 自动保存时写入 MYN_AI_NOTE：title、source（课程 · 章节 · 小节）、template（图文笔记 / 大纲笔记 / 文稿笔记）、time（formatMynTime(new Date())，格式 YYYY-MM-DD HH:mm:ss）、updated、sections（[{ts,h,body[]}]）、preview（正文纯文本摘要）。</li>
+        <li><b>模板内容</b>：三套模板 HTML 分别对应 rich（图文）/ outline（大纲）/ text（文稿），生成时替换 #noteScroll 内容并重置 qCards、模块 ID、插入态与编辑态；模板生成后锁定，不提供再次生成入口。</li>
+        <li><b>同步字段</b>：生成 / 自动保存时写入 MYN_AI_NOTE：title、source（课程 · 章节 · 小节）、template（图文笔记 / 大纲笔记 / 文稿笔记）、time（formatMynTime(new Date())，格式 YYYY-MM-DD HH:mm:ss）、updated、sections（[{ts,h,body[]}]）、preview（正文纯文本摘要）。</li>
         <li><b>分享数据</b>：分享前调用 syncMynAiNoteData() 将 MYN_AI_NOTE 写入 NOTES_DATA['ai301']，分享面板与小程序查看页均读取该数据源。</li>
         <li><b>回看模板映射</b>：template 文案包含「大纲」→ outline，包含「文稿」→ text，否则 rich；从我的笔记点「回看」时按该映射渲染笔记并定位到对应视频小节。</li>
         <li><b>知识点强化 DOM 规则</b>：模块以大标题 .note-section 为分界；插入位置为下一个 .note-section 或 .note-save 之前；题卡插入后按模块 DOM 统计数量以计算 N/6 与上限。文案调整仅替换按钮文字为「知识点强化」，不改动插题逻辑。</li>
@@ -4557,8 +4565,8 @@
       </ul>
       <h4>八、验收标准</h4>
       <ol>
-        <li>进入笔记 Tab 且未生成笔记时，直接显示模板选择页（不出现「AI 笔记」空态引导页与「生成笔记」按钮，模板页无关闭按钮）；完成模板选择并生成后展示对应模板内容，保存时间更新，「我的笔记 → 课程 → 全科主治301 → AI 笔记」同步生成。</li>
-        <li>已生成后点工具行「AI 笔记」可修改模板并「重新生成笔记」，正文替换为新模板内容，我的笔记中模板与时间同步更新。</li>
+        <li>进入笔记 Tab 且未生成笔记时，直接显示模板选择页（不出现「AI 笔记」空态引导页与「生成笔记」按钮，模板页无关闭按钮）；「生成该笔记」按钮下方显示小字「选择模板后不可更改，生成后不可重新生成」；完成模板选择并生成后展示对应模板内容，保存时间更新，「我的笔记 → 课程 → 全科主治301 → AI 笔记」同步生成。</li>
+        <li>生成完成后工具行左侧「AI 笔记」按钮隐藏，仅保留右侧「导出」「分享」，无法再次进入模板页或重新生成笔记；切换章节后恢复模板选择页与生成流程。</li>
         <li>工具行左侧为「AI 笔记」，右侧为「导出」「分享」，不显示「AI 出题」入口。</li>
         <li>点「编辑」→ 编辑按钮隐藏、无保存 / 完成按钮；光标移出 → 提示「笔记已保存」、保存时间更新、编辑按钮恢复显示。</li>
         <li>编辑态光标放在「一、风湿疾病开篇」内任意位置 → 出现「＋ 知识点强化」（原「AI 插题」）；点击后题卡插入到该模块底部（「二、临床表现」之前）；同一模块累计到 6 道后置灰并提示上限；删除 1 道后可继续生成。</li>
@@ -4741,7 +4749,7 @@
       </ol>
       <h4>五、业务规则</h4>
       <ul>
-        <li><b>数据实时同步</b>：视频学习页生成 AI 笔记、修改模板重新生成、编辑后自动保存时，同步更新我的笔记中的 AI 笔记标题、所在小节、模板、时间、章节内容与摘要；我的笔记卡片上的时间随之更新为最新时间（YYYY-MM-DD HH:mm:ss）。</li>
+        <li><b>数据实时同步</b>：视频学习页生成 AI 笔记、编辑后自动保存时，同步更新我的笔记中的 AI 笔记标题、所在小节、模板、时间、章节内容与摘要；我的笔记卡片上的时间随之更新为最新时间（YYYY-MM-DD HH:mm:ss）。模板生成后不可更改 / 不可重新生成。</li>
         <li><b>回看即详情</b>：我的笔记不再提供独立的 AI 笔记详情页；回看直接进入对应视频小节并展示笔记内容。</li>
         <li><b>分享一致性</b>：分享前先同步当前 AI 笔记数据；微信好友与朋友圈最终进入同一个小程序全屏页，均需点击「查看笔记」并授权手机号后才能查看完整内容；QQ 仅提示分享成功（原型）。</li>
         <li><b>小程序查看页状态</b>：打开时默认展示固定海报与底部「查看笔记」，授权弹层隐藏；未授权不可查看完整内容；关闭后重新打开恢复初始海报态。</li>
@@ -4796,7 +4804,7 @@
 
   function prdStoreKey(k) {
     // 学习页 / 课程页沿用用户之前保存的旧 key，避免覆盖已有编辑
-    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd35:' + k;
+    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd36:' + k;
   }
 
   function persistPRD() {
