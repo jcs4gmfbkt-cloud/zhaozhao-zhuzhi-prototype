@@ -1245,6 +1245,12 @@
   .set-cf-btn.danger{background:#FF4B3E;color:#fff;box-shadow:0 8px 16px rgba(240,65,52,.22);}
   .set-cf-btn.danger:disabled{background:#F6C3BE;box-shadow:none;cursor:not-allowed;color:#fff;}
   .set-cf-btn:active:not(:disabled){opacity:.88;}
+  /* 账号注销弹窗按钮配色：取消 / 暂不注销 = 红色主按钮；确定注销 / 确认注销 = 灰色次按钮 */
+  #setCancelModal .set-cf-btn.cancel,
+  #setCancelConfirm .set-cf-btn.cancel{background:#FF4B3E;border-color:#FF4B3E;color:#fff;box-shadow:0 8px 16px rgba(240,65,52,.22);}
+  #setCancelModal .set-cf-btn.danger,
+  #setCancelConfirm .set-cf-btn.danger{background:#BFC2C9;color:#fff;box-shadow:none;}
+  #setCancelModal .set-cf-btn.danger:disabled{background:#E4E6EA;color:#A7AAB2;}
   .set-cf2-desc{font-size:11.5px;line-height:1.75;color:#5A5C64;margin:10px 2px 0;}
   .set-done-ico{width:52px;height:52px;border-radius:50%;background:#E9F9EF;color:#22B95B;display:grid;place-items:center;margin:2px auto 12px;font-size:24px;font-weight:800;}
 
@@ -2235,14 +2241,13 @@
       <div class="cf-overlay" id="setCancelModal" role="dialog" aria-modal="true" aria-label="账号注销">
         <div class="set-cf-card">
           <div class="set-cf-title">账号注销</div>
-          <div class="set-cf-sub">注销后，以下相关权益将永久失效且无法恢复：</div>
+          <div class="set-cf-sub">注销后，以下相关权益将失效且无法恢复：</div>
           <ul class="set-cf-list">
-            <li>已购买的课程、题库等付费学习权益；</li>
+            <li>已购买的课程、题库等付费权益；</li>
             <li>学习记录、做题记录、错题本、收藏、笔记及下载内容；</li>
-            <li>我的积分、优惠券、兑换码及未使用的服务权益；</li>
+            <li>积分、优惠券、兑换码及未使用的服务权益；</li>
             <li>当前账号的登录状态与绑定信息。</li>
           </ul>
-          <div class="set-cf-note">账号注销后无法找回，请谨慎操作。</div>
           <div class="set-cf-acts">
             <button class="set-cf-btn cancel" id="setCancelAbort" type="button">取消</button>
             <button class="set-cf-btn danger" id="setCancelNext" type="button" disabled>确定注销（5s）</button>
@@ -5059,10 +5064,10 @@
       <h4>四、账号注销交互流程</h4>
       <ol>
         <li><b>打开注销弹窗</b>：点击「账号注销」→ 弹出注销说明弹窗（标题「账号注销」）。</li>
-        <li><b>权益消失说明</b>：说明文案「注销后，以下相关权益将永久失效且无法恢复：」，列表包含：已购买的课程、题库等付费学习权益；学习记录、做题记录、错题本、收藏、笔记及下载内容；我的积分、优惠券、兑换码及未使用的服务权益；当前账号的登录状态与绑定信息。底部红色提示「账号注销后无法找回，请谨慎操作。」</li>
-        <li><b>5s 倒计时</b>：弹窗底部按钮为「取消」与「确定注销（5s）」；确定注销按钮初始为禁用态（浅红不可点击），按 5s → 4s → 3s → 2s → 1s 逐秒倒计时；倒计时结束后按钮文案变为「确定注销」，恢复红色可点击状态。</li>
+        <li><b>权益消失说明</b>：说明文案「注销后，以下相关权益将失效且无法恢复：」，列表包含：已购买的课程、题库等付费权益；学习记录、做题记录、错题本、收藏、笔记及下载内容；积分、优惠券、兑换码及未使用的服务权益；当前账号的登录状态与绑定信息。</li>
+        <li><b>5s 倒计时</b>：弹窗底部按钮为「取消」（红色主按钮）与「确定注销（5s）」（灰色次按钮）；确定注销按钮初始为禁用态（浅灰不可点击），按 5s → 4s → 3s → 2s → 1s 逐秒倒计时；倒计时结束后按钮文案变为「确定注销」，恢复灰色可点击状态。</li>
         <li><b>取消 / 关闭</b>：倒计时期间点击「取消」或点击遮罩 → 关闭弹窗并清除倒计时定时器，不执行注销；再次点击「账号注销」重新从 5s 开始倒计时。</li>
-        <li><b>二次确认</b>：倒计时结束后点击「确定注销」→ 关闭说明弹窗，弹出二次确认弹窗：标题「再次确认注销账号？」，说明「注销后账号无法恢复，您的购课信息、学习记录、笔记、错题、积分等权益将全部清除。确认继续注销当前账号吗？」，按钮「暂不注销」「确认注销」。</li>
+        <li><b>二次确认</b>：倒计时结束后点击「确定注销」→ 关闭说明弹窗，弹出二次确认弹窗：标题「再次确认注销账号？」，说明「注销后账号无法恢复，您的购课信息、学习记录、笔记、错题、积分等权益将全部清除。确认继续注销当前账号吗？」，按钮「暂不注销」（红色主按钮）与「确认注销」（灰色次按钮）。</li>
         <li><b>取消二次确认</b>：点击「暂不注销」或遮罩 → 关闭二次确认弹窗，账号不注销。</li>
         <li><b>执行注销</b>：点击「确认注销」→ 按钮禁用并显示「注销中…」→ 约 0.6s 后关闭二次确认弹窗，弹出完成弹窗：绿色对勾 + 标题「账号已注销」+ 说明「您的账号及相关权益已注销，感谢您的使用。」+ 按钮「返回首页」。</li>
         <li><b>完成</b>：点击「返回首页」→ 关闭弹窗，返回学习页（s-learning）并提示「账号已注销」。</li>
@@ -5109,7 +5114,7 @@
 
   function prdStoreKey(k) {
     // 学习页 / 课程页沿用用户之前保存的旧 key，避免覆盖已有编辑
-    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd37:' + k;
+    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd38:' + k;
   }
 
   function persistPRD() {
