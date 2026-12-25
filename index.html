@@ -1282,6 +1282,7 @@
       <button data-sheet="note" data-full="1"><span class="idx">8</span>弹窗 · 上滑全屏</button>
       <button data-go="s-me"><span class="idx">9</span>我的页（复刻）</button>
       <button data-go="s-notes"><span class="idx">10</span>我的笔记页</button>
+      <button data-go="s-settings"><span class="idx">11</span>设置页（复刻）</button>
     </div>
     <div class="zoom-bar">
       <span>手机缩放</span>
@@ -5134,7 +5135,7 @@
     const full = sheet.classList.contains('full');
     let match = null;
     if (screenId === 's-settings') {
-      match = [...navBtns].find(b => b.dataset.go === 's-me');
+      match = [...navBtns].find(b => b.dataset.go === 's-settings') || [...navBtns].find(b => b.dataset.go === 's-me');
     } else if (screenId === 's-learning' || screenId === 's-course' || screenId === 's-me' || screenId === 's-notes') {
       match = [...navBtns].find(b => b.dataset.go === screenId);
     } else if (screenId === 's-video') {
