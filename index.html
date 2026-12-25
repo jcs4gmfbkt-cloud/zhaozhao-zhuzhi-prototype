@@ -1212,6 +1212,41 @@
   .cf-btn.cancel{background:#F4F5F7;color:#55575F;}
   .cf-btn.danger{background:linear-gradient(135deg,#FF6B5E,#F04134);color:#fff;box-shadow:0 8px 16px rgba(240,65,52,.22);}
   .cf-btn:active{opacity:.88;}
+  /* ============ 设置页（按真实 App 复刻） ============ */
+  #s-settings{background:#fff;}
+  .set-head{display:flex;align-items:center;padding:44px 12px 0;height:86px;box-sizing:border-box;background:#fff;flex:none;}
+  .set-back{width:36px;height:36px;border:none;background:none;display:grid;place-items:center;cursor:pointer;color:#26262B;padding:0;font-family:inherit;}
+  .set-back svg{width:20px;height:20px;display:block;}
+  .set-body{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;}
+  .set-scroll{flex:1;min-height:0;overflow-y:auto;padding-top:2px;scrollbar-width:none;}
+  .set-scroll::-webkit-scrollbar{display:none;}
+  .set-row{display:flex;align-items:center;min-height:54px;padding:0 24px;position:relative;background:#fff;cursor:pointer;}
+  .set-row::after{content:"";position:absolute;left:24px;right:0;bottom:0;height:1px;background:#F1F1F3;}
+  .set-row-t{font-size:15px;color:#1D1D22;font-weight:400;letter-spacing:.1px;white-space:nowrap;}
+  .set-row-v{margin-left:auto;font-size:14px;color:#9A9AA1;white-space:nowrap;}
+  .set-chev{margin-left:auto;width:15px;height:15px;color:#B9BAC0;flex:none;display:block;}
+  .set-switch{margin-left:auto;width:46px;height:26px;border:none;border-radius:999px;background:#33C759;position:relative;cursor:pointer;padding:0;transition:background .2s;flex:none;}
+  .set-switch i{position:absolute;top:2px;left:22px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.22);transition:left .2s;}
+  .set-switch.off{background:#E5E5EA;}
+  .set-switch.off i{left:2px;}
+  .set-foot{flex:none;padding:10px 24px 22px;background:#fff;}
+  .set-logout{width:100%;height:46px;border:none;border-radius:999px;background:#FF4B3E;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;letter-spacing:.5px;}
+  .set-logout:active{opacity:.9;}
+  /* 账号注销弹窗 */
+  .set-cf-card{width:100%;background:#fff;border-radius:18px;padding:20px 18px 16px;box-shadow:0 18px 44px rgba(10,12,24,.22);text-align:center;}
+  .set-cf-title{font-size:16px;font-weight:800;color:#17181C;letter-spacing:.2px;}
+  .set-cf-sub{font-size:11.5px;color:#4E5058;margin-top:10px;text-align:left;line-height:1.6;}
+  .set-cf-list{margin:6px 0 0;padding-left:16px;text-align:left;}
+  .set-cf-list li{font-size:11px;line-height:1.75;color:#6E7078;margin-bottom:2px;}
+  .set-cf-note{font-size:10.5px;color:#E26B5B;background:#FFF4F1;border-radius:8px;padding:7px 9px;margin-top:10px;line-height:1.55;text-align:left;}
+  .set-cf-acts{display:flex;gap:10px;margin-top:16px;}
+  .set-cf-btn{flex:1;height:40px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;border:none;padding:0 6px;white-space:nowrap;}
+  .set-cf-btn.cancel{background:#fff;border:1px solid #E5E6EA;color:#6E7078;}
+  .set-cf-btn.danger{background:#FF4B3E;color:#fff;box-shadow:0 8px 16px rgba(240,65,52,.22);}
+  .set-cf-btn.danger:disabled{background:#F6C3BE;box-shadow:none;cursor:not-allowed;color:#fff;}
+  .set-cf-btn:active:not(:disabled){opacity:.88;}
+  .set-cf2-desc{font-size:11.5px;line-height:1.75;color:#5A5C64;margin:10px 2px 0;}
+  .set-done-ico{width:52px;height:52px;border-radius:50%;background:#E9F9EF;color:#22B95B;display:grid;place-items:center;margin:2px auto 12px;font-size:24px;font-weight:800;}
 
   @media (max-width:1360px){
     .stage{flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:12px;padding:14px 12px 24px;}
@@ -1989,7 +2024,7 @@
             <button aria-label="消息">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17.5h12l-1.6-2.2V10a4.4 4.4 0 0 0-8.8 0v5.3L6 17.5Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
             </button>
-            <button aria-label="设置">
+            <button aria-label="设置" data-go="s-settings">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"/></svg>
             </button>
           </div>
@@ -2088,6 +2123,63 @@
           </div>
         </section>
 
+        <!-- ========== 设置页 ========== -->
+        <section class="screen" id="s-settings">
+          <div class="statusbar"><span>13:43</span><span class="icons">
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none"><rect x="0" y="6" width="3" height="5" rx="1" fill="#111"/><rect x="4.3" y="4" width="3" height="7" rx="1" fill="#111"/><rect x="8.6" y="2" width="3" height="9" rx="1" fill="#111"/><rect x="12.9" y="0" width="3" height="11" rx="1" fill="#111"/></svg>
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M8 11.2 5.6 8.7a3.4 3.4 0 0 1 4.8 0L8 11.2Z" fill="#111"/><path d="M8 7.3c-1.3 0-2.5.5-3.4 1.4L3.2 7.3a6.8 6.8 0 0 1 9.6 0l-1.4 1.4A4.8 4.8 0 0 0 8 7.3Z" fill="#111"/><path d="M8 3.4c-2.3 0-4.4.9-6 2.5L.6 4.5a10.2 10.2 0 0 1 14.8 0L14 5.9a8.2 8.2 0 0 0-6-2.5Z" fill="#111"/></svg>
+            <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="#111" opacity=".4"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#111"/><path d="M22 4v4c1.2-.3 1.8-1 1.8-2S23.2 4.3 22 4Z" fill="#111" opacity=".45"/></svg>
+          </span></div>
+          <div class="set-head">
+            <button class="set-back" data-go="s-me" aria-label="返回">
+              <svg viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+          <div class="set-body">
+            <div class="scroll set-scroll">
+              <div class="set-row" data-set-act="update">
+                <span class="set-row-t">检查更新</span>
+                <span class="set-row-v">V8.4.6</span>
+              </div>
+              <div class="set-row" data-set-switch-row="1">
+                <span class="set-row-t">推送通知</span>
+                <button class="set-switch" type="button" role="switch" aria-checked="true" aria-label="推送通知"><i></i></button>
+              </div>
+              <div class="set-row" data-set-switch-row="1">
+                <span class="set-row-t">导航震动</span>
+                <button class="set-switch" type="button" role="switch" aria-checked="true" aria-label="导航震动"><i></i></button>
+              </div>
+              <div class="set-row" data-set-switch-row="1">
+                <span class="set-row-t">章节视频自动连播</span>
+                <button class="set-switch" type="button" role="switch" aria-checked="true" aria-label="章节视频自动连播"><i></i></button>
+              </div>
+              <div class="set-row" data-set-switch-row="1">
+                <span class="set-row-t">做对移出错题本</span>
+                <button class="set-switch" type="button" role="switch" aria-checked="true" aria-label="做对移出错题本"><i></i></button>
+              </div>
+              <div class="set-row" data-set-act="clear-record">
+                <span class="set-row-t">清除做题记录</span>
+                <svg class="set-chev" viewBox="0 0 16 16" fill="none"><path d="M6 3.2 10.8 8 6 12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="set-row" data-set-act="clear-cache">
+                <span class="set-row-t">清除软件缓存</span>
+                <span class="set-row-v" id="setCacheSize">40.11MB</span>
+              </div>
+              <div class="set-row" data-set-act="revoke-privacy">
+                <span class="set-row-t">撤回隐私授权</span>
+                <svg class="set-chev" viewBox="0 0 16 16" fill="none"><path d="M6 3.2 10.8 8 6 12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="set-row" data-set-act="cancel-account" id="setCancelAccountRow">
+                <span class="set-row-t">账号注销</span>
+                <svg class="set-chev" viewBox="0 0 16 16" fill="none"><path d="M6 3.2 10.8 8 6 12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="set-foot">
+              <button class="set-logout" id="setLogoutBtn" type="button">退出当前帐号</button>
+            </div>
+          </div>
+        </section>
+
         <!-- ========== 我的笔记页 ========== -->
         <section class="screen" id="s-notes">
           <div class="statusbar"><span>13:43</span><span class="icons">
@@ -2135,6 +2227,49 @@
           <div class="cf-acts">
             <button class="cf-btn cancel" id="qDelCancel" type="button">取消</button>
             <button class="cf-btn danger" id="qDelConfirm" type="button">确认删除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 账号注销：注销说明 + 5s 倒计时确认 -->
+      <div class="cf-overlay" id="setCancelModal" role="dialog" aria-modal="true" aria-label="账号注销">
+        <div class="set-cf-card">
+          <div class="set-cf-title">账号注销</div>
+          <div class="set-cf-sub">注销后，以下相关权益将永久失效且无法恢复：</div>
+          <ul class="set-cf-list">
+            <li>已购买的课程、题库等付费学习权益；</li>
+            <li>学习记录、做题记录、错题本、收藏、笔记及下载内容；</li>
+            <li>我的积分、优惠券、兑换码及未使用的服务权益；</li>
+            <li>当前账号的登录状态与绑定信息。</li>
+          </ul>
+          <div class="set-cf-note">账号注销后无法找回，请谨慎操作。</div>
+          <div class="set-cf-acts">
+            <button class="set-cf-btn cancel" id="setCancelAbort" type="button">取消</button>
+            <button class="set-cf-btn danger" id="setCancelNext" type="button" disabled>确定注销（5s）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 账号注销：二次确认 -->
+      <div class="cf-overlay" id="setCancelConfirm" role="dialog" aria-modal="true" aria-label="再次确认注销账号">
+        <div class="set-cf-card">
+          <div class="set-cf-title">再次确认注销账号？</div>
+          <div class="set-cf2-desc">注销后账号无法恢复，您的购课信息、学习记录、笔记、错题、积分等权益将全部清除。确认继续注销当前账号吗？</div>
+          <div class="set-cf-acts">
+            <button class="set-cf-btn cancel" id="setCancelBack" type="button">暂不注销</button>
+            <button class="set-cf-btn danger" id="setCancelFinal" type="button">确认注销</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 账号注销：完成 -->
+      <div class="cf-overlay" id="setCancelDone" role="dialog" aria-modal="true" aria-label="账号已注销">
+        <div class="set-cf-card">
+          <div class="set-done-ico">✓</div>
+          <div class="set-cf-title">账号已注销</div>
+          <div class="set-cf2-desc">您的账号及相关权益已注销，感谢您的使用。</div>
+          <div class="set-cf-acts">
+            <button class="set-cf-btn danger" id="setCancelDoneBtn" type="button">返回首页</button>
           </div>
         </div>
       </div>
@@ -3465,6 +3600,115 @@
     clearTimeout(mynToastTimer);
     mynToastTimer = setTimeout(() => el.classList.remove('show'), 1800);
   }
+
+  // ===== 设置页：开关 / 行操作 / 账号注销流程 =====
+  (function initSettingsPage(){
+    const settings = document.getElementById('s-settings');
+    if (!settings) return;
+    // 开关行：点击开关或整行切换
+    settings.querySelectorAll('[data-set-switch-row]').forEach(row => {
+      const sw = row.querySelector('.set-switch');
+      if (!sw) return;
+      const toggle = () => {
+        const on = sw.classList.toggle('off') === false;
+        sw.setAttribute('aria-checked', on ? 'true' : 'false');
+      };
+      sw.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+      row.addEventListener('click', (e) => { if (e.target.closest('.set-switch')) return; toggle(); });
+    });
+    // 普通行操作
+    settings.querySelectorAll('[data-set-act]').forEach(row => {
+      row.addEventListener('click', () => {
+        const act = row.dataset.setAct;
+        if (act === 'update') {
+          mynToast('当前已是最新版本 V8.4.6');
+        } else if (act === 'clear-record') {
+          mynToast('做题记录已清除');
+        } else if (act === 'clear-cache') {
+          const size = document.getElementById('setCacheSize');
+          if (size) size.textContent = '0.00MB';
+          mynToast('软件缓存已清除');
+        } else if (act === 'revoke-privacy') {
+          mynToast('已撤回隐私授权');
+        } else if (act === 'cancel-account') {
+          openSetCancelModal();
+        }
+      });
+    });
+    document.getElementById('setLogoutBtn')?.addEventListener('click', () => mynToast('已退出当前帐号'));
+
+    // 账号注销：说明弹窗 → 5s 倒计时 → 二次确认 → 执行注销 → 完成
+    const modal1 = document.getElementById('setCancelModal');
+    const modal2 = document.getElementById('setCancelConfirm');
+    const done = document.getElementById('setCancelDone');
+    const nextBtn = document.getElementById('setCancelNext');
+    const finalBtn = document.getElementById('setCancelFinal');
+    let cancelTimer = null;
+    let cancelLeft = 5;
+    let cancelBusy = false;
+    function renderNextBtn(){
+      if (!nextBtn) return;
+      if (cancelLeft > 0) {
+        nextBtn.disabled = true;
+        nextBtn.textContent = '确定注销（' + cancelLeft + 's）';
+      } else {
+        nextBtn.disabled = false;
+        nextBtn.textContent = '确定注销';
+      }
+    }
+    function clearCancelTimer(){
+      if (cancelTimer) { clearInterval(cancelTimer); cancelTimer = null; }
+    }
+    function openSetCancelModal(){
+      if (cancelBusy) return;
+      clearCancelTimer();
+      cancelLeft = 5;
+      renderNextBtn();
+      modal2?.classList.remove('show');
+      done?.classList.remove('show');
+      modal1?.classList.add('show');
+      cancelTimer = setInterval(() => {
+        cancelLeft--;
+        renderNextBtn();
+        if (cancelLeft <= 0) clearCancelTimer();
+      }, 1000);
+    }
+    function closeSetCancelModal(){
+      clearCancelTimer();
+      modal1?.classList.remove('show');
+    }
+    document.getElementById('setCancelAbort')?.addEventListener('click', closeSetCancelModal);
+    modal1?.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeSetCancelModal(); });
+    nextBtn?.addEventListener('click', () => {
+      if (nextBtn.disabled || cancelLeft > 0) return;
+      clearCancelTimer();
+      modal1?.classList.remove('show');
+      if (finalBtn) { finalBtn.disabled = false; finalBtn.textContent = '确认注销'; }
+      modal2?.classList.add('show');
+    });
+    document.getElementById('setCancelBack')?.addEventListener('click', () => {
+      modal2?.classList.remove('show');
+    });
+    modal2?.addEventListener('click', (e) => { if (e.target === e.currentTarget) modal2.classList.remove('show'); });
+    finalBtn?.addEventListener('click', () => {
+      if (cancelBusy || finalBtn.disabled) return;
+      cancelBusy = true;
+      finalBtn.disabled = true;
+      finalBtn.textContent = '注销中…';
+      setTimeout(() => {
+        modal2?.classList.remove('show');
+        done?.classList.add('show');
+        cancelBusy = false;
+        finalBtn.disabled = false;
+        finalBtn.textContent = '确认注销';
+      }, 600);
+    });
+    document.getElementById('setCancelDoneBtn')?.addEventListener('click', () => {
+      done?.classList.remove('show');
+      go('s-learning', false);
+      mynToast('账号已注销');
+    });
+  })();
   function extractMynSectionsFromNote(){
     const secs = [];
     let cur = null;
@@ -3788,7 +4032,7 @@
   const prdStateEl = document.getElementById('prdState');
   const prdStatus = document.getElementById('prdStatus');
   const PRD_NAMES = {
-    learning: '学习页', course: '课程页', video: '视频页', me: '我的页', notes: '我的笔记',
+    learning: '学习页', course: '课程页', video: '视频页', me: '我的页', settings: '设置', notes: '我的笔记',
     'sheet-note': '笔记', 'sheet-summary': 'AI看', 'sheet-course': '课件', 'sheet-text': '文稿'
   };
 
@@ -4691,6 +4935,7 @@
       <h4>三、操作流程</h4>
       <ol>
         <li>点击宫格「我的笔记」→ 进入我的笔记页。</li>
+        <li>点击右上角「设置」图标 → 进入设置页（版本检查、通知 / 播放开关、清除记录与缓存、隐私授权、账号注销、退出当前帐号），详见「设置」PRD。</li>
         <li>列表向上滑动：顶部栏保持显示图标，背景由米色渐变为白色。</li>
         <li>点底部「学习」→ 返回学习页。</li>
       </ol>
@@ -4789,6 +5034,66 @@
       </ol>`
   });
 
+  Object.assign(PRD_V4, {
+    settings: `
+      <h4>一、功能概述</h4>
+      <p>按真实 App 复刻的「设置」页面：从「我的」页右上角设置图标进入，提供版本检查、消息与播放偏好开关、清除记录 / 缓存、隐私授权管理、账号注销与退出登录。本次重点新增：点击「账号注销」后的权益失效说明弹窗、5s 倒计时确认按钮、二次确认弹窗以及注销成功反馈。</p>
+      <h4>二、页面结构</h4>
+      <ul>
+        <li><b>顶部栏</b>：状态栏 + 左侧返回箭头（无标题居中文案）。</li>
+        <li><b>设置列表</b>（自上而下）：检查更新（右侧版本号 V8.4.6）、推送通知（开关）、导航震动（开关）、章节视频自动连播（开关）、做对移出错题本（开关）、清除做题记录（右侧箭头）、清除软件缓存（右侧 40.11MB）、撤回隐私授权（右侧箭头）、账号注销（右侧箭头）。</li>
+        <li><b>底部操作</b>：固定红色胶囊按钮「退出当前帐号」。</li>
+        <li><b>账号注销弹窗</b>：注销说明弹窗（权益消失说明 + 取消 / 确定注销倒计时按钮）→ 二次确认弹窗（暂不注销 / 确认注销）→ 注销完成弹窗（账号已注销 + 返回首页）。</li>
+      </ul>
+      <h4>三、字段与取值规则</h4>
+      <table>
+        <tr><th>字段 / 位置</th><th>含义与取值规则</th></tr>
+        <tr><td><b>检查更新</b></td><td>左侧固定文案「检查更新」，右侧展示当前版本号「V8.4.6」；点击提示「当前已是最新版本 V8.4.6」。</td></tr>
+        <tr><td><b>开关项</b></td><td>推送通知 / 导航震动 / 章节视频自动连播 / 做对移出错题本：右侧为绿色开关，默认全部开启；点击开关或整行可切换开 / 关（开启绿色、关闭灰色）。</td></tr>
+        <tr><td><b>清除做题记录</b></td><td>右侧箭头；点击提示「做题记录已清除」。</td></tr>
+        <tr><td><b>清除软件缓存</b></td><td>右侧展示缓存大小「40.11MB」；点击后清空缓存，大小变为「0.00MB」并提示「软件缓存已清除」。</td></tr>
+        <tr><td><b>撤回隐私授权</b></td><td>右侧箭头；点击提示「已撤回隐私授权」。</td></tr>
+        <tr><td><b>账号注销</b></td><td>右侧箭头；点击打开注销说明弹窗，并启动 5s 倒计时。</td></tr>
+        <tr><td><b>退出当前帐号</b></td><td>底部红色胶囊按钮；点击提示「已退出当前帐号」。</td></tr>
+      </table>
+      <h4>四、账号注销交互流程</h4>
+      <ol>
+        <li><b>打开注销弹窗</b>：点击「账号注销」→ 弹出注销说明弹窗（标题「账号注销」）。</li>
+        <li><b>权益消失说明</b>：说明文案「注销后，以下相关权益将永久失效且无法恢复：」，列表包含：已购买的课程、题库等付费学习权益；学习记录、做题记录、错题本、收藏、笔记及下载内容；我的积分、优惠券、兑换码及未使用的服务权益；当前账号的登录状态与绑定信息。底部红色提示「账号注销后无法找回，请谨慎操作。」</li>
+        <li><b>5s 倒计时</b>：弹窗底部按钮为「取消」与「确定注销（5s）」；确定注销按钮初始为禁用态（浅红不可点击），按 5s → 4s → 3s → 2s → 1s 逐秒倒计时；倒计时结束后按钮文案变为「确定注销」，恢复红色可点击状态。</li>
+        <li><b>取消 / 关闭</b>：倒计时期间点击「取消」或点击遮罩 → 关闭弹窗并清除倒计时定时器，不执行注销；再次点击「账号注销」重新从 5s 开始倒计时。</li>
+        <li><b>二次确认</b>：倒计时结束后点击「确定注销」→ 关闭说明弹窗，弹出二次确认弹窗：标题「再次确认注销账号？」，说明「注销后账号无法恢复，您的购课信息、学习记录、笔记、错题、积分等权益将全部清除。确认继续注销当前账号吗？」，按钮「暂不注销」「确认注销」。</li>
+        <li><b>取消二次确认</b>：点击「暂不注销」或遮罩 → 关闭二次确认弹窗，账号不注销。</li>
+        <li><b>执行注销</b>：点击「确认注销」→ 按钮禁用并显示「注销中…」→ 约 0.6s 后关闭二次确认弹窗，弹出完成弹窗：绿色对勾 + 标题「账号已注销」+ 说明「您的账号及相关权益已注销，感谢您的使用。」+ 按钮「返回首页」。</li>
+        <li><b>完成</b>：点击「返回首页」→ 关闭弹窗，返回学习页（s-learning）并提示「账号已注销」。</li>
+      </ol>
+      <h4>五、规则与边界</h4>
+      <ul>
+        <li>倒计时未结束前「确定注销」按钮为 disabled 状态，点击无效；倒计时结束后才可点击。</li>
+        <li>倒计时定时器在取消 / 关闭弹窗 / 进入二次确认时必须清除，避免后台继续倒计时或重复触发。</li>
+        <li>二次确认弹窗打开时，点击「暂不注销」或遮罩仅关闭当前弹窗，不执行注销。</li>
+        <li>「确认注销」执行期间按钮置灰禁用，防止重复提交；注销完成后才显示成功弹窗。</li>
+        <li>切换页面 / 重新进入设置页不影响默认开关状态；重新点击「账号注销」时倒计时重置为 5s。</li>
+      </ul>
+      <h4>六、数据与联动（开发说明）</h4>
+      <ul>
+        <li><b>页面容器</b>：#s-settings（.screen），从 #s-me 右上角设置按钮 data-go="s-settings" 进入；返回按钮回到 s-me。</li>
+        <li><b>弹窗容器</b>：#setCancelModal（注销说明 + 倒计时）、#setCancelConfirm（二次确认）、#setCancelDone（完成）；均使用 .cf-overlay 遮罩居中显示。</li>
+        <li><b>倒计时逻辑</b>：打开说明弹窗时 cancelLeft = 5，按钮禁用并每秒递减文案「确定注销（n s）」；归零后按钮解除禁用、文案变为「确定注销」并 clearInterval。</li>
+        <li><b>二次确认逻辑</b>：#setCancelNext → 隐藏 #setCancelModal、显示 #setCancelConfirm；#setCancelFinal 点击后禁用按钮并显示「注销中…」，600ms 后显示 #setCancelDone。</li>
+        <li><b>反馈提示</b>：轻操作与完成提示统一使用全局 mynToast；返回首页调用 go('s-learning', false)。</li>
+      </ul>
+      <h4>七、验收标准</h4>
+      <ol>
+        <li>我的页点击右上角设置图标进入设置页，页面列表、默认开关状态、版本号 V8.4.6、缓存 40.11MB 与底部「退出当前帐号」按钮与原型一致；返回箭头回到我的页。</li>
+        <li>点击「账号注销」弹出注销说明弹窗，展示权益消失说明；「确定注销」按钮处于禁用状态并显示 5s 倒计时。</li>
+        <li>等待 5s 后按钮变为「确定注销」且可点击；倒计时期间点「取消」关闭弹窗并停止倒计时。</li>
+        <li>点击「确定注销」弹出二次确认弹窗「再次确认注销账号？」；点「暂不注销」回到设置页且不注销。</li>
+        <li>再次完成倒计时并在二次确认中点「确认注销」→ 显示「注销中…」→ 弹出「账号已注销」完成弹窗 → 点「返回首页」回到学习页并提示「账号已注销」。</li>
+        <li>设置页四个开关可正常切换开 / 关；检查更新、清除做题记录、清除软件缓存、撤回隐私授权、退出当前帐号均有对应提示。</li>
+      </ol>`
+  });
+
   let prdKey = null;
   let prdTimer = null;
 
@@ -4804,7 +5109,7 @@
 
   function prdStoreKey(k) {
     // 学习页 / 课程页沿用用户之前保存的旧 key，避免覆盖已有编辑
-    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd36:' + k;
+    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd37:' + k;
   }
 
   function persistPRD() {
@@ -4823,7 +5128,9 @@
     const tab = activeTabEl ? activeTabEl.dataset.tab : 'note';
     const full = sheet.classList.contains('full');
     let match = null;
-    if (screenId === 's-learning' || screenId === 's-course' || screenId === 's-me' || screenId === 's-notes') {
+    if (screenId === 's-settings') {
+      match = [...navBtns].find(b => b.dataset.go === 's-me');
+    } else if (screenId === 's-learning' || screenId === 's-course' || screenId === 's-me' || screenId === 's-notes') {
       match = [...navBtns].find(b => b.dataset.go === screenId);
     } else if (screenId === 's-video') {
       if (sheetOpen) {
