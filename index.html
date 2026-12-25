@@ -1234,15 +1234,24 @@
   .set-logout:active{opacity:.9;}
   /* 账号注销弹窗 */
   #setCancelModal, #setCancelConfirm, #setCancelDone{padding:0 22px;}
+  #setCancelModal{padding:0 10px;}
   .set-cf-card{width:100%;background:#fff;border-radius:20px;padding:24px 22px 20px;box-shadow:0 18px 44px rgba(10,12,24,.22);text-align:center;}
+  #setCancelModal .set-cf-card{padding:28px 24px 22px;border-radius:22px;}
   .set-cf-title{font-size:18px;font-weight:800;color:#17181C;letter-spacing:.2px;}
+  #setCancelModal .set-cf-title{font-size:20px;}
   .set-cf-sub{font-size:13px;color:#3F4148;margin-top:12px;text-align:left;line-height:1.65;}
+  #setCancelModal .set-cf-sub{font-size:14px;margin-top:14px;}
   .set-cf-list{margin:8px 0 0;padding-left:18px;text-align:left;}
   .set-cf-list li{font-size:12.5px;line-height:1.85;color:#5A5C64;margin-bottom:3px;}
+  #setCancelModal .set-cf-list{margin-top:10px;padding-left:20px;}
+  #setCancelModal .set-cf-list li{font-size:13.5px;line-height:1.9;margin-bottom:4px;}
   .set-cf-note{font-size:10.5px;color:#E26B5B;background:#FFF4F1;border-radius:8px;padding:7px 9px;margin-top:10px;line-height:1.55;text-align:left;}
-  .set-cf-red{font-size:12px;color:#F2473B;text-align:center;margin-top:12px;line-height:1.6;font-weight:500;}
+  .set-cf-red{font-size:13.5px;color:#F2473B;text-align:center;margin-top:14px;line-height:1.65;font-weight:600;}
+  #setCancelModal .set-cf-red{font-size:14px;}
   .set-cf-acts{display:flex;gap:12px;margin-top:18px;}
+  #setCancelModal .set-cf-acts{margin-top:20px;gap:14px;}
   .set-cf-btn{flex:1;height:44px;border-radius:999px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;border:none;padding:0 8px;white-space:nowrap;}
+  #setCancelModal .set-cf-btn{height:46px;font-size:14px;}
   .set-cf-btn.cancel{background:#fff;border:1px solid #E5E6EA;color:#6E7078;}
   .set-cf-btn.danger{background:#FF4B3E;color:#fff;box-shadow:0 8px 16px rgba(240,65,52,.22);}
   .set-cf-btn.danger:disabled{background:#F6C3BE;box-shadow:none;cursor:not-allowed;color:#fff;}
@@ -1253,7 +1262,8 @@
   #setCancelModal .set-cf-btn.danger,
   #setCancelConfirm .set-cf-btn.danger{background:#BFC2C9;color:#fff;box-shadow:none;}
   #setCancelModal .set-cf-btn.danger:disabled{background:#E4E6EA;color:#A7AAB2;}
-  .set-cf2-desc{font-size:13px;line-height:1.8;color:#4E5058;margin:12px 2px 0;}
+  .set-cf2-desc{font-size:13px;line-height:1.8;color:#4E5058;margin:12px 0 0;text-align:left;}
+  #setCancelConfirm .set-cf-red{text-align:left;margin-top:12px;}
   .set-done-ico{width:52px;height:52px;border-radius:50%;background:#E9F9EF;color:#22B95B;display:grid;place-items:center;margin:2px auto 12px;font-size:24px;font-weight:800;}
 
   @media (max-width:1360px){
@@ -5068,11 +5078,11 @@
       </table>
       <h4>四、账号注销交互流程</h4>
       <ol>
-        <li><b>打开注销弹窗</b>：点击「账号注销」→ 弹出注销说明弹窗，标题「注销说明」加粗显示（弹窗整体加大、文案字号加大）。</li>
+        <li><b>打开注销弹窗</b>：点击「账号注销」→ 弹出注销说明弹窗，标题「注销说明」加粗显示（弹窗整体再次加大、内边距与文案字号进一步加大）；底部红色提示「一旦注销后不可恢复，请谨慎操作」字号同步加大。</li>
         <li><b>权益消失说明</b>：说明文案「注销后，以下相关权益将失效且无法恢复：」，列表包含：已购买的课程、题库等付费权益；学习记录、做题记录、错题本、收藏、笔记及下载内容；积分、优惠券、兑换码及未使用的服务权益；当前账号的登录状态与绑定信息；底部红色提示「一旦注销后不可恢复，请谨慎操作」。</li>
         <li><b>5s 倒计时</b>：弹窗底部按钮为「取消」（红色主按钮）与「确定注销（5s）」（灰色次按钮）；确定注销按钮初始为禁用态（浅灰不可点击），按 5s → 4s → 3s → 2s → 1s 逐秒倒计时；倒计时结束后按钮文案变为「确定注销」，恢复灰色可点击状态。</li>
         <li><b>取消 / 关闭</b>：倒计时期间点击「取消」或点击遮罩 → 关闭弹窗并清除倒计时定时器，不执行注销；再次点击「账号注销」重新从 5s 开始倒计时。</li>
-        <li><b>二次确认</b>：倒计时结束后点击「确定注销」→ 关闭说明弹窗，弹出二次确认弹窗：标题「确认注销账号？」（去掉「再次」），说明「注销后账号无法恢复，您的购课信息、学习记录、笔记、错题、积分等权益将全部清除。确认继续注销当前账号吗？」，下方红色提示「一旦注销后不可恢复，请谨慎操作」，按钮「暂不注销」（红色主按钮）与「确认注销」（灰色次按钮）。</li>
+        <li><b>二次确认</b>：倒计时结束后点击「确定注销」→ 关闭说明弹窗，弹出二次确认弹窗：标题「确认注销账号？」（去掉「再次」），说明「注销后账号无法恢复，您的购课信息、学习记录、笔记、错题、积分等权益将全部清除。确认继续注销当前账号吗？」，说明与红色提示「一旦注销后不可恢复，请谨慎操作」均左对齐，按钮「暂不注销」（红色主按钮）与「确认注销」（灰色次按钮）。</li>
         <li><b>取消二次确认</b>：点击「暂不注销」或遮罩 → 关闭二次确认弹窗，账号不注销。</li>
         <li><b>执行注销</b>：点击「确认注销」→ 按钮禁用并显示「注销中…」→ 约 0.6s 后关闭二次确认弹窗，弹出完成弹窗：绿色对勾 + 标题「账号已注销」+ 说明「您的账号及相关权益已注销，感谢您的使用。」+ 按钮「返回首页」。</li>
         <li><b>完成</b>：点击「返回首页」→ 关闭弹窗，返回学习页（s-learning）并提示「账号已注销」。</li>
@@ -5119,7 +5129,7 @@
 
   function prdStoreKey(k) {
     // 学习页 / 课程页沿用用户之前保存的旧 key，避免覆盖已有编辑
-    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd39:' + k;
+    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd40:' + k;
   }
 
   function persistPRD() {
