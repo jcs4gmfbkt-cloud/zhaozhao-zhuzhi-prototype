@@ -720,6 +720,18 @@
   .note-ul{margin:8px 0 0;padding-left:15px;}
   .note-ul li{font-size:11.5px;line-height:1.8;color:#5A5C64;margin-bottom:3px;}
   .note-ul b{color:#17181C;font-weight:600;}
+  /* 大纲笔记：思维导图演示样例 */
+  .note-mm{margin:10px 0 6px;padding:12px 10px;border-radius:12px;background:linear-gradient(180deg,#FFFBF1 0%,#FFF4DE 100%);border:1px solid #FFE3B8;}
+  .note-mm-root{width:max-content;max-width:100%;margin:0 auto;padding:6px 14px;border-radius:999px;background:linear-gradient(135deg,#FFB84D,#F59A1B);color:#fff;font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 4px 10px rgba(245,154,27,.25);text-align:center;}
+  .note-mm-trunk{width:1.5px;height:10px;background:#E9B46A;margin:0 auto;}
+  .note-mm-cols{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding-top:10px;}
+  .note-mm-cols::before{content:"";position:absolute;top:0;left:25%;right:25%;height:1.5px;background:#E9B46A;}
+  .note-mm-col{position:relative;display:flex;flex-direction:column;gap:8px;}
+  .note-mm-col::before{content:"";position:absolute;left:50%;top:-10px;width:1.5px;height:10px;background:#E9B46A;}
+  .note-mm-col::after{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:1.5px;background:#F0C98F;z-index:0;}
+  .note-mm-node{position:relative;z-index:1;background:#fff;border:1px solid #FFE0B2;border-radius:8px;padding:5px 7px;box-shadow:0 2px 6px rgba(160,110,30,.06);line-height:1.45;}
+  .note-mm-node b{display:block;font-size:10px;font-weight:700;color:#7A4A07;}
+  .note-mm-node span{display:block;font-size:8.5px;color:#9A7B4F;margin-top:1px;}
   .note-save{display:flex;justify-content:space-between;font-size:9.5px;color:#B0B2BA;padding:10px 0 2px;border-top:1px dashed #EFF1F4;margin-top:18px;}
 
   .mini{position:relative;background:#fff;overflow:hidden;}
@@ -2755,6 +2767,20 @@
     rich: NOTE_ORIGINAL_HTML,
     outline: `
       <div class="note-section">一、类风湿关节炎 <span class="ts" data-seek="0">00:00</span></div>
+      <div class="note-mm">
+        <div class="note-mm-root">类风湿关节炎</div>
+        <div class="note-mm-trunk"></div>
+        <div class="note-mm-cols">
+          <div class="note-mm-col">
+            <div class="note-mm-node"><b>病因与机制</b><span>HLA-DRB1 · 吸烟 · TNF-α</span></div>
+            <div class="note-mm-node"><b>病理改变</b><span>滑膜炎 → 血管翳 → 骨破坏</span></div>
+          </div>
+          <div class="note-mm-col">
+            <div class="note-mm-node"><b>临床表现</b><span>小关节肿痛 · 晨僵 ≥ 1h</span></div>
+            <div class="note-mm-node"><b>诊断治疗</b><span>≥ 6 分 · MTX 锚定</span></div>
+          </div>
+        </div>
+      </div>
       <div class="note-sub">1. 病因与发病机制 <span class="ts" data-seek="45">00:45</span></div>
       <ul class="note-ul">
         <li><b>遗传易感</b>：HLA-DRB1 共享表位。</li>
@@ -4824,7 +4850,7 @@
         <tr><th>字段 / 位置</th><th>含义与取值规则</th></tr>
         <tr><td><b>笔记标题</b></td><td>取视频小节名称 + 后缀「_笔记」；「1、」为小节序号。示例：「1、类风湿关节炎_笔记」。</td></tr>
         <tr><td><b>编辑按钮</b></td><td>未编辑时显示「编辑」；进入编辑态后按钮隐藏，不提供「保存」「完成」按钮。失焦自动保存后重新显示。</td></tr>
-        <tr><td><b>三个模板</b></td><td>固定为：图文笔记（知识点文字搭配重点课件）、大纲笔记（思维导图搭配简练大纲）、文稿笔记（纯文字，提取讲课重点内容）。默认模板：图文笔记。</td></tr>
+        <tr><td><b>三个模板</b></td><td>固定为：图文笔记（知识点文字搭配重点课件）、大纲笔记（思维导图搭配简练大纲，生成内容顶部内置「类风湿关节炎」思维导图演示样例，含病因与机制 / 病理改变 / 临床表现 / 诊断治疗四个分支）、文稿笔记（纯文字，提取讲课重点内容）。默认模板：图文笔记。</td></tr>
         <tr><td><b>生成 / 查看按钮</b></td><td>进入页面未生成过时直接展示模板选择页，无需先点击「生成笔记」。选中未生成模板：按钮为「生成该笔记」，点击后生成中按钮禁用并显示「生成中…」，页面提示「笔记生成中…」，完成后关闭模板页并渲染该模板内容、更新该模板保存时间；选中已生成模板：按钮为「查看该模板」，点击后切换到该模板自己的笔记内容（不重新生成、不覆盖原内容）。按钮下方小字提示「每个模板可分别生成并独立编辑，内容互不同步」。</td></tr>
         <tr><td><b>知识点强化按钮（原「AI 插题」）</b></td><td>仅编辑态且光标位于某个模块内时，在光标外侧悬浮显示「＋ 知识点强化」；右侧计数「N/6」= 当前模块内 AI 题卡数 / 单模块上限 6。仅文案调整为「知识点强化」，生成题卡与插入功能不变。</td></tr>
         <tr><td><b>题卡</b></td><td>包含题干、A–D 选项、答案、解析；操作：放弃 / 重新生成 / 复制 / 插入。插入后显示「✓ 已插入笔记」与「删除」。</td></tr>
@@ -5188,7 +5214,7 @@
 
   function prdStoreKey(k) {
     // 学习页 / 课程页沿用用户之前保存的旧 key，避免覆盖已有编辑
-    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd42:' + k;
+    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd43:' + k;
   }
 
   function persistPRD() {
