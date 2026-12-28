@@ -2265,6 +2265,17 @@
         </div>
       </div>
 
+      <!-- 笔记图片 / 大纲思维导图删除确认弹窗 -->
+      <div class="cf-overlay" id="noteDelModal" role="dialog" aria-modal="true" aria-label="删除确认">
+        <div class="cf-card">
+          <div class="cf-title">删除后不可恢复，确认删除吗？</div>
+          <div class="cf-acts">
+            <button class="cf-btn cancel" id="noteDelCancel" type="button">取消</button>
+            <button class="cf-btn danger" id="noteDelConfirm" type="button">确认删除</button>
+          </div>
+        </div>
+      </div>
+
       <!-- 账号注销：注销说明 + 5s 倒计时确认 -->
       <div class="cf-overlay" id="setCancelModal" role="dialog" aria-modal="true" aria-label="账号注销">
         <div class="set-cf-card">
@@ -2854,6 +2865,7 @@
 
     closeAI();
     noteScroll.innerHTML = slot.html || NOTE_TPL_HTML[tplKey] || NOTE_ORIGINAL_HTML;
+    markNoteProtected(noteScroll);
     noteEditing = false;
     noteScroll.setAttribute('contenteditable', 'false');
     if (editLbl) editLbl.textContent = '编辑';
@@ -2984,10 +2996,146 @@
   editBtn.addEventListener('click', () => { if (!noteEditing) enterNoteEditing(); });
   noteScroll.addEventListener('focusout', (e) => {
     if (!noteEditing) return;
+    if (document.getElementById('noteDelModal')?.classList.contains('show')) return;
     const to = e.relatedTarget;
     if (to && (noteScroll.contains(to) || (to.closest && to.closest('#quizFloatBtn')))) return;
     exitNoteEditing();
   });
+
+  // 图片 / 大纲思维导图删除保护：删除前二次确认
+  const NOTE_PROTECTED_SEL = '.note-thumb, .note-mm, img';
+  function markNoteProtected(root){
+    if (!root) return;
+    root.querySelectorAll(NOTE_PROTECTED_SEL).forEach(el => {
+      el.setAttribute('contenteditable', 'false');
+      el.classList.add('note-protected');
+    });
+  }
+  let pendingNoteDel = [];
+  function openNoteDelConfirm(els){
+    if (!els || !els.length) return;
+    pendingNoteDel = [...new Set(els)];
+    document.getElementById('noteDelModal')?.classList.add('show');
+  }
+  function closeNoteDelConfirm(refocus){
+    pendingNoteDel = [];
+    document.getElementById('noteDelModal')?.classList.remove('show');
+    if (refocus && noteEditing) { try { noteScroll.focus(); } catch(e) {} }
+  }
+  function staticRangeToRange(sr){
+    const r = document.createRange();
+    try { r.setStart(sr.startContainer, sr.startOffset); r.setEnd(sr.endContainer, sr.endOffset); } catch(e) {}
+    return r;
+  }
+  function protectedIntersecting(range){
+    return [...noteScroll.querySelectorAll(NOTE_PROTECTED_SEL)].filter(el => {
+      try {
+        if (!range.intersectsNode(el)) return false;
+        if (range.collapsed) return el.contains(range.startContainer);
+        return true;
+      } catch(e) { return false; }
+    });
+  }
+  function adjacentProtected(range, dir){
+    if (!range.collapsed) return null;
+    let node = range.startContainer;
+    const offset = range.startOffset;
+    if (node.nodeType === 3) {
+      const len = (node.nodeValue || '').length;
+      if (dir === 'prev' && offset > 0) return null;
+      if (dir === 'next' && offset < len) return null;
+    } else if (node.nodeType === 1) {
+      const kids = [...node.childNodes];
+      if (dir === 'prev') {
+        for (let i = 0; i < Math.min(offset, kids.length); i++) {
+          const k = kids[i];
+          if (k.nodeType === 3 ? k.textContent.trim() : true) return null;
+        }
+      } else {
+        for (let i = offset; i < kids.length; i++) {
+          const k = kids[i];
+          if (k.nodeType === 3 ? k.textContent.trim() : true) return null;
+        }
+      }
+    } else return null;
+    let cur = node.nodeType === 3 ? node.parentElement : node;
+    while (cur && cur !== noteScroll) {
+      let sib = dir === 'prev' ? cur.previousSibling : cur.nextSibling;
+      while (sib && sib.nodeType === 3 && !sib.textContent.trim()) sib = dir === 'prev' ? sib.previousSibling : sib.nextSibling;
+      if (sib) {
+        if (sib.nodeType === 1) {
+          if (sib.matches && sib.matches(NOTE_PROTECTED_SEL)) return sib;
+          const list = sib.querySelectorAll ? [...sib.querySelectorAll(NOTE_PROTECTED_SEL)] : [];
+          if (list.length) return dir === 'prev' ? list[list.length - 1] : list[0];
+        }
+        return null;
+      }
+      cur = cur.parentNode;
+    }
+    return null;
+  }
+  noteScroll.addEventListener('keydown', (e) => {
+    if (!noteEditing) return;
+    if (e.key !== 'Backspace' && e.key !== 'Delete') return;
+    if (e.isComposing) return;
+    const modal = document.getElementById('noteDelModal');
+    if (modal && modal.classList.contains('show')) { e.preventDefault(); return; }
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    if (!noteScroll.contains(range.commonAncestorContainer)) return;
+    let els = [];
+    if (!range.collapsed) {
+      els = protectedIntersecting(range);
+    } else {
+      const el = adjacentProtected(range, e.key === 'Delete' ? 'next' : 'prev');
+      if (el) els = [el];
+    }
+    if (els.length) {
+      e.preventDefault();
+      openNoteDelConfirm(els);
+    }
+  });
+  noteScroll.addEventListener('beforeinput', (e) => {
+    if (!noteEditing) return;
+    const t = e.inputType || '';
+    if (!t.startsWith('delete')) return;
+    const modal = document.getElementById('noteDelModal');
+    if (modal && modal.classList.contains('show')) { e.preventDefault(); return; }
+    let targets = [];
+    try {
+      if (typeof e.getTargetRanges === 'function') targets = e.getTargetRanges().map(staticRangeToRange);
+    } catch(err) {}
+    if (!targets.length) {
+      const sel = window.getSelection();
+      if (sel && sel.rangeCount) targets = [sel.getRangeAt(0).cloneRange()];
+    }
+    let els = [];
+    targets.forEach(r => {
+      protectedIntersecting(r).forEach(el => els.push(el));
+      if (r.collapsed) {
+        const el = adjacentProtected(r, t.includes('Forward') ? 'next' : 'prev');
+        if (el) els.push(el);
+      }
+    });
+    els = [...new Set(els)];
+    if (els.length) {
+      e.preventDefault();
+      openNoteDelConfirm(els);
+    }
+  });
+  document.getElementById('noteDelCancel')?.addEventListener('click', () => closeNoteDelConfirm(true));
+  document.getElementById('noteDelModal')?.addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeNoteDelConfirm(true);
+  });
+  document.getElementById('noteDelConfirm')?.addEventListener('click', () => {
+    const els = pendingNoteDel.slice();
+    closeNoteDelConfirm(false);
+    els.forEach(el => { if (el && el.parentNode) el.remove(); });
+    if (noteEditing) { try { noteScroll.focus(); } catch(e) {} }
+    if (els.length) autoSaveNote();
+  });
+  markNoteProtected(noteScroll);
 
   // 模板选择 + 预览
   const TPL_PREVIEW = {
@@ -4860,6 +5008,7 @@
         <tr><td><b>题卡</b></td><td>包含题干、A–D 选项、答案、解析；操作：放弃 / 重新生成 / 复制 / 插入。插入后显示「✓ 已插入笔记」与「删除」。</td></tr>
         <tr><td><b>保存时间</b></td><td>格式「保存于 HH:MM」；每个模板各自独立记录并展示自己的保存时间；生成该模板、该模板自动保存时更新，回看加载时按该模板记录展示。</td></tr>
         <tr><td><b>保存提示</b></td><td>编辑态光标移出笔记时自动保存，提示「笔记已保存」，同步更新保存时间与编辑按钮显隐。</td></tr>
+        <tr><td><b>图片 / 思维导图删除确认</b></td><td>删除笔记中的图片（课件截图 .note-thumb / img）或大纲思维导图（.note-mm）时，拦截本次删除并弹出确认弹窗：主标题「删除后不可恢复，确认删除吗？」，按钮「取消」「确认删除」。点「取消」或遮罩保留原内容；点「确认删除」后才移除并自动保存；普通文字删除不触发弹窗。</td></tr>
         <tr><td><b>导出提示</b></td><td>点击「导出」→ 提示「正在导出 PDF…」→ 约 1.2s 后提示「已导出pdf，可在手机文件内查看」；不提供格式选择。</td></tr>
         <tr><td><b>分享面板</b></td><td>标题「分享笔记」，展示三个渠道：微信好友 / 朋友圈 / QQ；面板顶部展示笔记标题。</td></tr>
         <tr><td><b>微信好友分享结果</b></td><td>展示笔记海报 + 小程序二维码：海报含笔记标题、所在小节目录、重点内容示意；二维码下方提示「扫码打开小程序 / 点击「查看笔记」并授权手机号后查看完整笔记」。</td></tr>
@@ -4875,6 +5024,7 @@
         <li><b>最近编辑模板回显</b>：生成过任意模板后，再次进入笔记页 / 重新打开学习工具弹层时，直接展示最近一次生成或编辑的模板内容；在当前弹层内点击其他模板仅切换查看，不视为编辑，直到该模板发生编辑并自动保存才更新「最近编辑模板」。</li>
         <li><b>阅读与定位</b>：点击时间戳或课件截图 → 视频跳到对应时间点，弹层不关闭。</li>
         <li><b>编辑与自动保存</b>：点「编辑」→ 正文变为可编辑（仅支持文字修改），编辑按钮隐藏；光标移出笔记 → 自动保存并提示「笔记已保存」，更新「保存于 HH:MM」，编辑按钮恢复显示；同时同步更新我的笔记中该 AI 笔记的章节内容、摘要与时间。</li>
+        <li><b>删除图片 / 思维导图确认</b>：编辑态选中图片（课件截图）或大纲思维导图后按删除（Backspace / Delete / 剪切）→ 不直接删除，弹出确认弹窗「删除后不可恢复，确认删除吗？」→ 点「取消」或遮罩关闭弹窗、保留原内容并回到编辑态；点「确认删除」→ 移除所选图片或思维导图，并自动保存当前模板（提示「笔记已保存」）。</li>
         <li><b>落点式知识点强化（原「AI 插题」）</b>：编辑态将光标置于目标大模块内任意位置（大标题、小标题或正文）→ 光标外出现「＋ 知识点强化」→ 点击 → 显示「题目生成中…」→ 生成 1–3 道题并插入到该大模块底部（下一个大标题之前）。例：在「一、风湿疾病开篇」下任意位置点击知识点强化，题卡显示在「一、风湿疾病开篇」模块末尾、「二、临床表现」大标题之前。</li>
         <li><b>题卡操作</b>：放弃（移除题卡，释放配额）、重新生成（显示「重新生成中…」后换题，不占配额）、复制、插入（显示「✓ 已插入笔记」与「删除」）。已插入题卡点「删除」→ 弹出二次确认弹窗「确认删除吗？」→ 点「取消」或点击遮罩关闭弹窗并保留题卡；点「确认删除」→ 移除题卡、释放该模块配额并提示「已删除本题，可继续生成」。</li>
         <li><b>导出</b>：点「导出」→ 提示「正在导出 PDF…」→ 完成后提示「已导出pdf，可在手机文件内查看」。</li>
@@ -4888,6 +5038,7 @@
         <li><b>删除二次确认</b>：已插入题卡的「删除」为危险操作，点击后弹出二次确认弹窗，只显示主标题「确认删除吗？」与按钮「取消」「确认删除」（无副标题说明）。点「取消」或点击遮罩关闭弹窗、保留题卡；仅点「确认删除」才真正移除题卡、减少该模块 AI 题数并提示「已删除本题，可继续生成」。</li>
         <li><b>模块互不影响</b>：各模块独立计数，切换光标所在模块时悬浮按钮计数随模块切换；切换章节清空本节题卡、计数归零。</li>
         <li><b>编辑范围</b>：只支持文字修改，不提供加粗、颜色等格式工具；题卡不可编辑，避免误改；无「保存 / 完成」按钮，统一失焦自动保存。</li>
+        <li><b>受保护内容（图片 / 思维导图）</b>：笔记中的课件截图图片与大纲思维导图作为整体受保护对象，不做文字编辑；删除时必须二次确认「删除后不可恢复，确认删除吗？」。取消 / 遮罩不改变内容；仅点「确认删除」后才移除，并只保存当前模板的修改，不影响其他模板。</li>
         <li><b>模板与内容</b>：三个模板对应三套基础内容结构（图文 / 大纲 / 文稿），默认选中图文笔记；每个模板可各自生成一次基础内容并独立编辑；模板之间编辑数据不同步、互不覆盖；工具行「笔记模板」入口始终保留，用于切换 / 生成模板。</li>
         <li><b>与我的笔记同步</b>：生成某个模板、编辑并自动保存当前模板时，更新「我的笔记 → 课程 → 全科主治301 → AI 笔记」为该模板的标题、所在小节、模板标识、时间（YYYY-MM-DD HH:mm:ss）、章节内容与摘要；仅同步最近一次生成 / 编辑的模板，其他模板的独立内容不受影响；我的笔记中的「回看」回到本节并展示对应模板的笔记。</li>
         <li><b>导出与分享</b>：导出文案固定为上述两步提示；分享前必须同步最新笔记数据，确保被分享人看到的是当前版本；分享交互与「我的笔记」中的 AI 笔记卡片一致。</li>
@@ -4898,6 +5049,7 @@
         <li><b>生成中</b>：不可切换栏目、不可关闭弹层、不可重复点击，结束后恢复。</li>
         <li><b>未在编辑态或无光标</b>：不显示「知识点强化」悬浮按钮，不插入题卡。</li>
         <li><b>删除确认弹窗</b>：弹窗打开时点击「取消」或遮罩仅关闭弹窗，不改变题卡与计数；确认后题卡立即移除，配额同步释放。</li>
+        <li><b>图片 / 思维导图删除弹窗</b>：弹窗打开期间保持笔记编辑态；点「取消」或遮罩关闭弹窗并恢复笔记焦点，原内容不变；点「确认删除」仅移除受保护的图片或思维导图元素，随后自动保存当前模板。普通文字删除不会触发该弹窗。</li>
         <li><b>未生成状态</b>：页面直接展示模板选择页（无关闭按钮、不显示工具行导出 / 分享）；选择模板并生成后才展示工具行与笔记正文。</li>
         <li><b>被分享人未授权</b>：点击「查看笔记」后选择「暂不授权」或关闭授权弹层，停留固定海报页并提示「需授权手机号后才能查看完整笔记」；可再次点击「查看笔记」重新授权。</li>
         <li><b>关闭小程序查看页</b>：再次打开时恢复为固定海报页 + 底部「查看笔记」按钮，并重置授权状态。</li>
@@ -4912,6 +5064,7 @@
         <li><b>回看模板映射</b>：template 文案包含「大纲」→ outline，包含「文稿」→ text，否则 rich；从我的笔记点「回看」时按该映射渲染笔记并定位到对应视频小节。</li>
         <li><b>知识点强化 DOM 规则</b>：模块以大标题 .note-section 为分界；插入位置为下一个 .note-section 或 .note-save 之前；题卡插入后按模块 DOM 统计数量以计算 N/6 与上限。文案调整仅替换按钮文字为「知识点强化」，不改动插题逻辑。</li>
         <li><b>删除二次确认</b>：题卡删除按钮 data-qc="del" 不直接移除题卡，而是调用 openQDelConfirm(card) 记录待删除题卡并打开弹窗 #qDelModal；点 #qDelCancel 或遮罩调用 closeQDelConfirm() 清除待删除状态并关闭弹窗；点 #qDelConfirm 后移除题卡、更新 qCards 与 updateQuizFloatCount()，再 showToast('已删除本题，可继续生成')。</li>
+        <li><b>受保护内容删除拦截</b>：渲染笔记后调用 markNoteProtected() 为 .note-thumb / .note-mm / img 设置 contenteditable="false" 并添加 .note-protected；noteScroll 监听 keydown（Backspace / Delete）与 beforeinput（delete* 输入，含剪切），当选择范围命中受保护元素或光标紧邻受保护块时阻止默认删除并调用 openNoteDelConfirm(els) 打开弹窗 #noteDelModal（文案「删除后不可恢复，确认删除吗？」，按钮「取消」「确认删除」）；#noteDelCancel / 遮罩 → closeNoteDelConfirm(true) 保留焦点；#noteDelConfirm → 移除 pendingNoteDel 元素、恢复焦点并调用 autoSaveNote() 保存当前模板快照。</li>
         <li><b>导出模拟</b>：原型以 mynToast 两步提示模拟导出，无真实文件生成；正式实现需调用导出接口并写入手机文件。</li>
       </ul>
       <h4>八、验收标准</h4>
@@ -4924,6 +5077,8 @@
         <li>点「编辑」→ 编辑按钮隐藏、无保存 / 完成按钮；光标移出 → 提示「笔记已保存」、保存时间更新、编辑按钮恢复显示。</li>
         <li>编辑态光标放在「一、风湿疾病开篇」内任意位置 → 出现「＋ 知识点强化」（原「AI 插题」）；点击后题卡插入到该模块底部（「二、临床表现」之前）；同一模块累计到 6 道后置灰并提示上限；删除 1 道后可继续生成。</li>
         <li>已插入题卡点「删除」→ 弹出「确认删除吗？」二次确认弹窗；点「取消」或遮罩保留题卡与计数；点「确认删除」后题卡移除、该模块计数减少 1 并提示「已删除本题，可继续生成」。</li>
+        <li>编辑态选中课件截图图片按 Backspace / Delete → 弹出「删除后不可恢复，确认删除吗？」；点「取消」保留图片；再次删除并点「确认删除」后图片移除并提示「笔记已保存」。</li>
+        <li>编辑态选中等大纲思维导图按 Backspace / Delete → 弹出同样确认弹窗；点「取消」保留思维导图，点「确认删除」后思维导图移除且其余大纲文字保留；删除普通文字不触发弹窗。</li>
         <li>点「导出」→ 提示「正在导出 PDF…」→ 约 1.2s 后提示「已导出pdf，可在手机文件内查看」。</li>
         <li>点「分享」→ 出现微信好友 / 朋友圈 / QQ 三个渠道；选集对应海报 / 小程序链接 / QQ 提示；被分享人扫码或点击链接进入全屏小程序页，点「查看笔记」先授权，授权后查看完整笔记内容；暂不授权则停留海报页并提示。</li>
         <li>在视频页修改笔记并自动保存后，我的笔记中的时间与内容同步更新，再点分享出去的为最新内容。</li>
@@ -5218,7 +5373,7 @@
 
   function prdStoreKey(k) {
     // 学习页 / 课程页沿用用户之前保存的旧 key，避免覆盖已有编辑
-    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd44:' + k;
+    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd45:' + k;
   }
 
   function persistPRD() {
