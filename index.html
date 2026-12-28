@@ -483,6 +483,7 @@
   .aiv-head{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid #F2F3F6;flex:none;}
   .aiv-back{width:26px;height:26px;border-radius:7px;border:none;background:#F5F6F8;color:#4E5058;font-size:14px;line-height:1;cursor:pointer;}
   .aiv-title{font-size:13px;font-weight:700;flex:1;}
+  .aiv-sub{font-size:10px;color:#9A9CA4;line-height:1.4;white-space:nowrap;flex:none;padding-left:8px;}
   .aiv-sub{font-size:10px;color:#9A9CA4;font-variant-numeric:tabular-nums;}
   .aiv-body{flex:1;overflow-y:auto;padding:14px 16px 18px;scrollbar-width:none;}
   .aiv-body::-webkit-scrollbar{display:none;}
@@ -1640,7 +1641,7 @@
                   <div class="note-chips">
                     <button class="ai-chip" data-ai="note">
                       <svg viewBox="0 0 16 16" fill="none"><path d="M8 2.2l1.1 2.6L11.8 6l-2.7 1.1L8 9.8 6.9 7.1 4.2 6l2.7-1.2L8 2.2Z" fill="currentColor"/><path d="M12.6 9.8l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5.5-1.2Z" fill="currentColor" opacity=".7"/></svg>
-                      AI 笔记
+                      笔记模板
                     </button>
                   </div>
                   <div class="note-tool-acts">
@@ -1904,7 +1905,8 @@
               <!-- AI 笔记 -->
               <div class="ai-view" id="ai-note">
                 <div class="aiv-head">
-                  <div class="aiv-title" id="aiNoteTitle">AI 笔记模板选择</div>
+                  <div class="aiv-title" id="aiNoteTitle">笔记模板</div>
+                  <span class="aiv-sub" id="aiNoteSub">每个模板可分别生成并独立编辑</span>
                   <button class="aiv-back" data-aiv-close>✕</button>
                 </div>
                 <div class="tpl-step show" id="aiNoteTplStep">
@@ -1963,7 +1965,6 @@
                 <div class="tpl-foot">
                   <button class="gen-btn" id="genNoteBtn" style="margin-top:0">生成该笔记</button>
                   <div class="aiv-tip" id="genTimeTip">大约需要 0-4 分钟</div>
-                  <div class="tpl-lock-tip" id="genLockTip">每个模板可分别生成并独立编辑，内容互不同步</div>
                 </div>
                 </div>
               </div>
@@ -2732,7 +2733,9 @@
       const step = document.getElementById('aiNoteTplStep');
       if (step) step.classList.add('show');
       const title = document.getElementById('aiNoteTitle');
-      if (title) title.textContent = noteGenerated ? 'AI 笔记 · 切换模板' : 'AI 笔记模板选择';
+      if (title) title.textContent = noteGenerated ? '切换笔记模板' : '笔记模板';
+      const sub = document.getElementById('aiNoteSub');
+      if (sub) sub.style.display = noteGenerated ? 'none' : '';
       const back = document.querySelector('#ai-note .aiv-back');
       if (back) back.style.display = noteGenerated ? '' : 'none';
       const tpl = currentNoteTpl || lastNoteTpl || 'rich';
@@ -2848,6 +2851,7 @@
     if (wrap) wrap.classList.add('show');
     const chip = document.querySelector('.ai-chip[data-ai="note"]');
     if (chip) { chip.style.display = ''; chip.title = '切换笔记模板'; }
+
     closeAI();
     noteScroll.innerHTML = slot.html || NOTE_TPL_HTML[tplKey] || NOTE_ORIGINAL_HTML;
     noteEditing = false;
@@ -2936,7 +2940,7 @@
     qCards = [];
     resetNoteSlots();
     const aiChip = document.querySelector('.ai-chip[data-ai="note"]');
-    if (aiChip) { aiChip.style.display = ''; aiChip.title = 'AI 笔记'; }
+    if (aiChip) { aiChip.style.display = ''; aiChip.title = '笔记模板'; }
     if (noteScroll) {
       noteScroll.innerHTML = '';
       noteScroll.setAttribute('contenteditable', 'false');
@@ -4838,12 +4842,12 @@
       <h4>二、页面结构与状态</h4>
       <table>
         <tr><th>状态 / 区域</th><th>说明</th></tr>
-        <tr><td><b>未生成 · 选择模板态</b></td><td>进入笔记 Tab 且三个模板均未生成过时，直接展示模板选择页，不再展示「AI 笔记」空态引导页与「生成笔记」入口。内容为：标题「AI 笔记模板选择」、三个模板卡片（图文 / 大纲 / 文稿）、模板预览、主按钮「生成该笔记」；按钮下方依次显示小字提示「大约需要 0-4 分钟」与「每个模板可分别生成并独立编辑，内容互不同步」。未生成时模板页不显示关闭按钮，用户直接选模板并生成笔记。</td></tr>
+        <tr><td><b>未生成 · 选择模板态</b></td><td>进入笔记 Tab 且三个模板均未生成过时，直接展示模板选择页，不再展示「AI 笔记」空态引导页与「生成笔记」入口。内容为：标题「笔记模板」，标题右侧同行显示小字「每个模板可分别生成并独立编辑」；三个模板卡片（图文 / 大纲 / 文稿）、模板预览、主按钮「生成该笔记」；按钮下方小字提示「大约需要 0-4 分钟」。未生成时模板页不显示关闭按钮，用户直接选模板并生成笔记。</td></tr>
         <tr><td><b>已生成态</b></td><td>再次进入笔记 Tab（或重新打开弹层）时，直接展示最近一次生成 / 编辑的笔记模板内容：自上而下为工具行 → 标题行 → 正文滚动区 → 底部保存时间「保存于 HH:MM」；不再默认显示模板选择页。</td></tr>
-        <tr><td><b>工具行</b></td><td>左侧「AI 笔记」入口在生成前后均显示；右侧依次为「导出」「分享」按钮；不展示「AI 出题」入口。点击「AI 笔记」→ 打开模板切换页，可切换 / 生成三个模板。</td></tr>
+        <tr><td><b>工具行</b></td><td>左侧「笔记模板」入口（原「AI 笔记」）在生成前后均显示；右侧依次为「导出」「分享」按钮；不展示「AI 出题」入口。点击「笔记模板」→ 打开「切换笔记模板」页，可切换 / 生成三个模板。</td></tr>
         <tr><td><b>标题行</b></td><td>左侧笔记标题（小节名 + 「_笔记」，带序号，如「1、类风湿关节炎_笔记」）；右侧「编辑」按钮。</td></tr>
         <tr><td><b>正文区</b></td><td>按大标题（如「一、风湿疾病开篇」「二、临床表现」）划分模块，包含小标题、时间戳、课件截图、要点列表及已插入的 AI 题卡。</td></tr>
-        <tr><td><b>AI 笔记模板页</b></td><td>未生成过任何模板时标题为「AI 笔记模板选择」（笔记页默认内容，不显示关闭按钮）；生成过任意模板后点击工具行「AI 笔记」进入时，标题为「AI 笔记 · 切换模板」，显示关闭按钮可返回当前笔记正文。提供图文笔记 / 大纲笔记 / 文稿笔记三个模板卡片与示例预览；已生成过的模板卡片左上角显示绿色「已生成」角标。底部主按钮根据当前选中模板状态变化：已生成模板显示「查看该模板」，未生成模板显示「生成该笔记」，按钮下方小字提示「每个模板可分别生成并独立编辑，内容互不同步」。</td></tr>
+        <tr><td><b>笔记模板 / 切换笔记模板页</b></td><td>未生成过任何模板时标题为「笔记模板」，标题右侧同行显示小字「每个模板可分别生成并独立编辑」（笔记页默认内容，不显示关闭按钮）；生成过任意模板后点击工具行「笔记模板」进入时，标题为「切换笔记模板」，隐藏右侧小字并显示关闭按钮可返回当前笔记正文。提供图文笔记 / 大纲笔记 / 文稿笔记三个模板卡片与示例预览；已生成过的模板卡片左上角显示绿色「已生成」角标。底部主按钮根据当前选中模板状态变化：已生成模板显示「查看该模板」，未生成模板显示「生成该笔记」，按钮下方小字提示「大约需要 0-4 分钟」。</td></tr>
       </table>
       <h4>三、字段、文案与取值规则</h4>
       <table>
@@ -4851,7 +4855,7 @@
         <tr><td><b>笔记标题</b></td><td>取视频小节名称 + 后缀「_笔记」；「1、」为小节序号。示例：「1、类风湿关节炎_笔记」。</td></tr>
         <tr><td><b>编辑按钮</b></td><td>未编辑时显示「编辑」；进入编辑态后按钮隐藏，不提供「保存」「完成」按钮。失焦自动保存后重新显示。</td></tr>
         <tr><td><b>三个模板</b></td><td>固定为：图文笔记（知识点文字搭配重点课件）、大纲笔记（思维导图搭配简练大纲，生成内容顶部内置「类风湿关节炎」思维导图演示样例，含病因与机制 / 病理改变 / 临床表现 / 诊断治疗四个分支）、文稿笔记（纯文字，提取讲课重点内容）。默认模板：图文笔记。</td></tr>
-        <tr><td><b>生成 / 查看按钮</b></td><td>进入页面未生成过时直接展示模板选择页，无需先点击「生成笔记」。选中未生成模板：按钮为「生成该笔记」，点击后生成中按钮禁用并显示「生成中…」，页面提示「笔记生成中…」，完成后关闭模板页并渲染该模板内容、更新该模板保存时间；选中已生成模板：按钮为「查看该模板」，点击后切换到该模板自己的笔记内容（不重新生成、不覆盖原内容）。按钮下方小字提示「每个模板可分别生成并独立编辑，内容互不同步」。</td></tr>
+        <tr><td><b>生成 / 查看按钮</b></td><td>进入页面未生成过时直接展示「笔记模板」选择页，无需先点击「生成笔记」。选中未生成模板：按钮为「生成该笔记」，点击后生成中按钮禁用并显示「生成中…」，页面提示「笔记生成中…」，完成后关闭模板页并渲染该模板内容、更新该模板保存时间；选中已生成模板：按钮为「查看该模板」，点击后切换到该模板自己的笔记内容（不重新生成、不覆盖原内容）。按钮下方小字提示「大约需要 0-4 分钟」。</td></tr>
         <tr><td><b>知识点强化按钮（原「AI 插题」）</b></td><td>仅编辑态且光标位于某个模块内时，在光标外侧悬浮显示「＋ 知识点强化」；右侧计数「N/6」= 当前模块内 AI 题卡数 / 单模块上限 6。仅文案调整为「知识点强化」，生成题卡与插入功能不变。</td></tr>
         <tr><td><b>题卡</b></td><td>包含题干、A–D 选项、答案、解析；操作：放弃 / 重新生成 / 复制 / 插入。插入后显示「✓ 已插入笔记」与「删除」。</td></tr>
         <tr><td><b>保存时间</b></td><td>格式「保存于 HH:MM」；每个模板各自独立记录并展示自己的保存时间；生成该模板、该模板自动保存时更新，回看加载时按该模板记录展示。</td></tr>
@@ -4884,7 +4888,7 @@
         <li><b>删除二次确认</b>：已插入题卡的「删除」为危险操作，点击后弹出二次确认弹窗，只显示主标题「确认删除吗？」与按钮「取消」「确认删除」（无副标题说明）。点「取消」或点击遮罩关闭弹窗、保留题卡；仅点「确认删除」才真正移除题卡、减少该模块 AI 题数并提示「已删除本题，可继续生成」。</li>
         <li><b>模块互不影响</b>：各模块独立计数，切换光标所在模块时悬浮按钮计数随模块切换；切换章节清空本节题卡、计数归零。</li>
         <li><b>编辑范围</b>：只支持文字修改，不提供加粗、颜色等格式工具；题卡不可编辑，避免误改；无「保存 / 完成」按钮，统一失焦自动保存。</li>
-        <li><b>模板与内容</b>：三个模板对应三套基础内容结构（图文 / 大纲 / 文稿），默认选中图文笔记；每个模板可各自生成一次基础内容并独立编辑；模板之间编辑数据不同步、互不覆盖；工具行「AI 笔记」入口始终保留，用于切换 / 生成模板。</li>
+        <li><b>模板与内容</b>：三个模板对应三套基础内容结构（图文 / 大纲 / 文稿），默认选中图文笔记；每个模板可各自生成一次基础内容并独立编辑；模板之间编辑数据不同步、互不覆盖；工具行「笔记模板」入口始终保留，用于切换 / 生成模板。</li>
         <li><b>与我的笔记同步</b>：生成某个模板、编辑并自动保存当前模板时，更新「我的笔记 → 课程 → 全科主治301 → AI 笔记」为该模板的标题、所在小节、模板标识、时间（YYYY-MM-DD HH:mm:ss）、章节内容与摘要；仅同步最近一次生成 / 编辑的模板，其他模板的独立内容不受影响；我的笔记中的「回看」回到本节并展示对应模板的笔记。</li>
         <li><b>导出与分享</b>：导出文案固定为上述两步提示；分享前必须同步最新笔记数据，确保被分享人看到的是当前版本；分享交互与「我的笔记」中的 AI 笔记卡片一致。</li>
       </ol>
@@ -4902,7 +4906,7 @@
       <h4>七、数据与联动（开发说明）</h4>
       <ul>
         <li><b>模板内容与独立数据</b>：三套模板 HTML 分别对应 rich（图文）/ outline（大纲）/ text（文稿）。独立数据模型 noteSlots = { rich, outline, text }，每个模板槽位保存 { generated, html（编辑后的内容快照）, savedAt, time, updated, preview, sections }；currentNoteTpl = 当前查看 / 编辑模板，lastNoteTpl = 最近一次生成 / 编辑的模板。生成时写入对应槽位并渲染 #noteScroll；编辑自动保存只回写当前槽位；切换模板时读取目标槽位 html 渲染，互不覆盖。</li>
-        <li><b>入口与切换</b>：switchTab('note') 时若 noteGenerated=false 则 openAI('note') 显示模板选择页；openSheet('note') 时若已有生成记录则 showNoteSlot(lastNoteTpl) 显示最近一次编辑模板；点击工具行「AI 笔记」调用 openAI('note')，已生成过时标题为「AI 笔记 · 切换模板」并展示关闭按钮。</li>
+        <li><b>入口与切换</b>：switchTab('note') 时若 noteGenerated=false 则 openAI('note') 显示「笔记模板」选择页（标题「笔记模板」+ 右侧小字「每个模板可分别生成并独立编辑」）；openSheet('note') 时若已有生成记录则 showNoteSlot(lastNoteTpl) 显示最近一次编辑模板；点击工具行「笔记模板」调用 openAI('note')，已生成过时标题为「切换笔记模板」并展示关闭按钮。</li>
         <li><b>同步字段</b>：生成某个模板 / 当前模板自动保存时，通过 applySlotToMyNote(tplKey) 写入 MYN_AI_NOTE：title、source（课程 · 章节 · 小节）、template（图文笔记 / 大纲笔记 / 文稿笔记）、time（formatMynTime(new Date())，格式 YYYY-MM-DD HH:mm:ss）、updated、sections（[{ts,h,body[]}]）、preview（正文纯文本摘要），并同步 NOTES_DATA[videoNoteId]。</li>
         <li><b>分享数据</b>：分享前调用 syncMynAiNoteData() 将 MYN_AI_NOTE 写入 NOTES_DATA['ai301']，分享面板与小程序查看页均读取该数据源。</li>
         <li><b>回看模板映射</b>：template 文案包含「大纲」→ outline，包含「文稿」→ text，否则 rich；从我的笔记点「回看」时按该映射渲染笔记并定位到对应视频小节。</li>
@@ -4912,9 +4916,9 @@
       </ul>
       <h4>八、验收标准</h4>
       <ol>
-        <li>进入笔记 Tab 且三个模板均未生成过时，直接显示模板选择页（不出现「AI 笔记」空态引导页与「生成笔记」按钮，模板页无关闭按钮）；「生成该笔记」按钮下方显示小字「每个模板可分别生成并独立编辑，内容互不同步」；选择模板并生成后展示对应模板内容，保存时间更新，「我的笔记 → 课程 → 全科主治301 → AI 笔记」同步生成。</li>
-        <li>生成完成后工具行左侧「AI 笔记」按钮保持显示，右侧为「导出」「分享」；关闭并重新进入笔记页时直接展示最近一次编辑的模板内容，不再显示模板选择页。</li>
-        <li>点击「AI 笔记」进入「AI 笔记 · 切换模板」页：已生成模板带「已生成」角标且选中时按钮为「查看该模板」，未生成模板选中时按钮为「生成该笔记」。点击「查看该模板」切换到该模板独立内容；点击「生成该笔记」生成该模板内容。</li>
+        <li>进入笔记 Tab 且三个模板均未生成过时，直接显示模板选择页（不出现「AI 笔记」空态引导页与「生成笔记」按钮，模板页无关闭按钮）；页面标题为「笔记模板」，右侧同行显示小字「每个模板可分别生成并独立编辑」；选择模板并生成后展示对应模板内容，保存时间更新，「我的笔记 → 课程 → 全科主治301 → AI 笔记」同步生成。</li>
+        <li>生成完成后工具行左侧「笔记模板」按钮保持显示，右侧为「导出」「分享」；关闭并重新进入笔记页时直接展示最近一次编辑的模板内容，不再显示模板选择页。</li>
+        <li>点击「笔记模板」进入「切换笔记模板」页：已生成模板带「已生成」角标且选中时按钮为「查看该模板」，未生成模板选中时按钮为「生成该笔记」。点击「查看该模板」切换到该模板独立内容；点击「生成该笔记」生成该模板内容。</li>
         <li>分别在两个模板中编辑并自动保存后，来回切换两个模板：各自显示各自修改后的内容（内容不同步、互不覆盖），保存时间各自独立；重新打开弹层显示最近一次编辑的那个模板。</li>
         <li>工具行左侧为「AI 笔记」，右侧为「导出」「分享」，不显示「AI 出题」入口。</li>
         <li>点「编辑」→ 编辑按钮隐藏、无保存 / 完成按钮；光标移出 → 提示「笔记已保存」、保存时间更新、编辑按钮恢复显示。</li>
@@ -5214,7 +5218,7 @@
 
   function prdStoreKey(k) {
     // 学习页 / 课程页沿用用户之前保存的旧 key，避免覆盖已有编辑
-    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd43:' + k;
+    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd44:' + k;
   }
 
   function persistPRD() {
