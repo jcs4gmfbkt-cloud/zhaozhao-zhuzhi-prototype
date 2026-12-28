@@ -535,6 +535,7 @@
   .tpl.on{border-color:#F2473B;box-shadow:0 0 0 1px #F2473B inset;background:#FFFCFB;}
   .tpl-check{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#F2473B;color:#fff;font-size:10px;display:none;place-items:center;box-shadow:0 2px 6px rgba(242,71,59,.35);}
   .tpl.on .tpl-check{display:grid;}
+  .tpl.has::after{content:"已生成";position:absolute;left:6px;top:6px;z-index:2;background:#22B95B;color:#fff;font-size:8px;font-weight:700;line-height:1;padding:3px 5px;border-radius:4px;box-shadow:0 2px 6px rgba(34,185,91,.28);}
   .tpl-prev{height:62px;border-radius:6px;border:1px solid #EEF0F3;background:#F7F8FA;padding:5px;overflow:hidden;position:relative;}
   .tpl-name{font-size:11px;font-weight:700;margin-top:6px;color:#17181C;}
   .tpl-desc{font-size:8.5px;color:#9A9CA4;margin-top:2px;line-height:1.4;}
@@ -580,6 +581,7 @@
   .tpl.on{border-color:#F2473B;box-shadow:0 6px 16px rgba(242,71,59,.12);}
   .tpl-check{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#F2473B;color:#fff;font-size:9px;display:none;place-items:center;box-shadow:0 3px 8px rgba(242,71,59,.35);}
   .tpl.on .tpl-check{display:grid;}
+  .tpl.has::after{content:"已生成";position:absolute;left:6px;top:6px;z-index:2;background:#22B95B;color:#fff;font-size:8px;font-weight:700;line-height:1;padding:3px 5px;border-radius:4px;box-shadow:0 2px 6px rgba(34,185,91,.28);}
   .tpl-page{background:#fff;border-radius:5px;height:96px;box-shadow:0 5px 12px rgba(23,24,28,.10);padding:7px 6px;overflow:hidden;position:relative;}
   .pg-h{font-size:6.5px;font-weight:800;color:#17181C;text-align:center;letter-spacing:.3px;}
   .pg-sec{font-size:5px;font-weight:700;color:#3C3E46;margin-top:5px;}
@@ -1949,7 +1951,7 @@
                 <div class="tpl-foot">
                   <button class="gen-btn" id="genNoteBtn" style="margin-top:0">生成该笔记</button>
                   <div class="aiv-tip" id="genTimeTip">大约需要 0-4 分钟</div>
-                  <div class="tpl-lock-tip" id="genLockTip">选择模板后不可更改，生成后不可重新生成</div>
+                  <div class="tpl-lock-tip" id="genLockTip">每个模板可分别生成并独立编辑，内容互不同步</div>
                 </div>
                 </div>
               </div>
@@ -2493,6 +2495,8 @@
     sheet.classList.add('open');
     sheet.classList.toggle('full', !!full);
     switchTab(name);
+    // 进入笔记页时：已生成过笔记 → 展示最近一次编辑的模板内容；未生成过 → 展示模板选择页（由 switchTab 处理）
+    if (name === 'note' && noteGenerated && lastNoteTpl) showNoteSlot(lastNoteTpl);
     // 演示页中手机比视口高：打开弹层时把页面滚到弹层底部，保证分享/操作按钮可见
     setTimeout(() => {
       const r = sheet.getBoundingClientRect();
@@ -2694,25 +2698,36 @@
   }
 
   const aiViews = document.querySelectorAll('.ai-view');
+  function updateTplActionState(tplKey){
+    const g = document.getElementById('genNoteBtn');
+    if (!g) return;
+    const slot = noteSlots[tplKey];
+    const has = !!(slot && slot.generated);
+    g.disabled = false;
+    g.dataset.mode = has ? 'view' : 'generate';
+    g.textContent = has ? '查看该模板' : '生成该笔记';
+    const tip = document.getElementById('genTimeTip');
+    if (tip) tip.textContent = has ? '该模板已生成，可查看或继续编辑' : '大约需要 0-4 分钟';
+    document.querySelectorAll('#ai-note .tpl').forEach(t => {
+      const s = noteSlots[t.dataset.tpl];
+      t.classList.toggle('has', !!(s && s.generated));
+    });
+  }
   function openAI(name) {
     aiViews.forEach(v => v.classList.toggle('show', v.id === 'ai-' + name));
     if (name === 'note') {
-      // 打开模板选择：未生成时选图文默认；已生成后可修改模板并重新生成
+      // 未生成过任何模板：显示模板选择页；已生成过：显示模板切换页（三个模板各自独立生成 / 保存）
       const step = document.getElementById('aiNoteTplStep');
       if (step) step.classList.add('show');
       const title = document.getElementById('aiNoteTitle');
-      if (title) title.textContent = noteGenerated ? 'AI 笔记 · 修改模板重新生成' : 'AI 笔记模板选择';
-      // 未生成时模板选择即笔记页入口，不显示关闭按钮；已生成后可从模板页返回笔记正文
+      if (title) title.textContent = noteGenerated ? 'AI 笔记 · 切换模板' : 'AI 笔记模板选择';
       const back = document.querySelector('#ai-note .aiv-back');
       if (back) back.style.display = noteGenerated ? '' : 'none';
-      const tpl = currentNoteTpl || 'rich';
+      const tpl = currentNoteTpl || lastNoteTpl || 'rich';
       document.querySelectorAll('#ai-note .tpl').forEach(t => t.classList.toggle('on', t.dataset.tpl === tpl));
       const pv = document.getElementById('tplPreview');
       if (pv) pv.innerHTML = TPL_PREVIEW[tpl] || TPL_PREVIEW.rich;
-      const g = document.getElementById('genNoteBtn');
-      if (g) { g.disabled = false; g.textContent = noteGenerated ? '重新生成笔记' : '生成该笔记'; }
-      const tip = document.getElementById('genTimeTip');
-      if (tip) tip.textContent = '大约需要 0-4 分钟';
+      updateTplActionState(tpl);
     }
   }
   function closeAI() { aiViews.forEach(v => v.classList.remove('show')); }
@@ -2731,8 +2746,10 @@
   const editLbl = document.getElementById('editLbl');
   const noteScroll = document.getElementById('noteScroll');
   const NOTE_ORIGINAL_HTML = noteScroll.innerHTML;
-  let noteGenerated = false;
-  let currentNoteTpl = null;
+  let noteGenerated = false; // 当前小节是否生成过任意模板
+  let currentNoteTpl = null; // 当前正在查看 / 编辑的模板
+  let lastNoteTpl = null; // 最近一次生成或编辑的模板（再次进入笔记页时默认展示）
+  let noteSlots = {}; // 图文 / 大纲 / 文稿三个模板各自的独立数据
   let videoNoteId = null;
   const NOTE_TPL_HTML = {
     rich: NOTE_ORIGINAL_HTML,
@@ -2769,6 +2786,87 @@
       </ul>
       <div class="note-save"><span>保存于 14:16</span><span>自动保存</span></div>`
   };
+  const NOTE_TPL_LABELS = { rich: '图文笔记', outline: '大纲笔记', text: '文稿笔记' };
+  const NOTE_SLOT_PREVIEWS = {
+    rich: '<b>一、风湿疾病开篇</b> 1. 发病机制总览：APC 呈递抗原激活 CD4⁺ T 细胞，TNF-α、IL-6 驱动滑膜炎症。',
+    outline: '<b>一、类风湿关节炎</b> 病因与机制 → 病理 → 临床 → 诊断治疗（大纲速览）。',
+    text: '<b>课堂重点摘录</b> 类风湿关节炎本质是自身免疫性滑膜炎，APC 提呈抗原激活 CD4⁺ T 细胞……'
+  };
+  const NOTE_SLOT_SECTIONS = {
+    rich: [
+      { h: '一、风湿疾病开篇', ts: '00:00', body: ['核心机制：APC 呈递抗原激活 CD4⁺ T 细胞，TNF-α、IL-6 驱动滑膜炎症。', '病理结果：滑膜增生形成血管翳，侵蚀软骨与骨。'] },
+      { h: '二、临床表现', ts: '06:20', body: ['关节表现：对称性小关节肿痛，晨僵 ≥ 1 小时。', '晚期畸形：天鹅颈、纽扣花、尺偏畸形。'] }
+    ],
+    outline: [
+      { h: '一、类风湿关节炎', ts: '00:00', body: ['病因与发病机制：HLA-DRB1、吸烟、感染。', '病理：滑膜炎 → 血管翳 → 软骨与骨破坏。', '临床：对称性小关节肿痛，晨僵 ≥ 1 小时。'] },
+      { h: '二、诊断与治疗', ts: '15:30', body: ['RF 敏感性高，抗 CCP 抗体特异性约 95%。', '2010 ACR/EULAR ≥ 6 分；MTX 锚定治疗。'] }
+    ],
+    text: [
+      { h: '课堂重点摘录', ts: '00:00', body: ['类风湿关节炎本质是自身免疫性滑膜炎。', 'MHC-Ⅱ 提呈抗原激活 CD4⁺ T 细胞，TNF-α、IL-1、IL-6 促炎。', '血管翳侵蚀软骨与骨；RF 敏感性高，抗 CCP 特异性约 95%。'] }
+    ]
+  };
+  function makeNoteSlot(){
+    return { generated: false, html: '', savedAt: '', time: '', updated: '', preview: '', sections: null };
+  }
+  function resetNoteSlots(){
+    noteSlots = { rich: makeNoteSlot(), outline: makeNoteSlot(), text: makeNoteSlot() };
+    lastNoteTpl = null;
+  }
+  resetNoteSlots();
+  function showNoteSlot(tplKey){
+    const slot = noteSlots[tplKey];
+    if (!slot || !slot.generated) return;
+    noteGenerated = true;
+    currentNoteTpl = tplKey;
+    const wrap = document.getElementById('noteContentWrap');
+    if (wrap) wrap.classList.add('show');
+    const chip = document.querySelector('.ai-chip[data-ai="note"]');
+    if (chip) { chip.style.display = ''; chip.title = '切换笔记模板'; }
+    closeAI();
+    noteScroll.innerHTML = slot.html || NOTE_TPL_HTML[tplKey] || NOTE_ORIGINAL_HTML;
+    noteEditing = false;
+    noteScroll.setAttribute('contenteditable', 'false');
+    if (editLbl) editLbl.textContent = '编辑';
+    if (editBtn) { editBtn.classList.remove('on'); editBtn.classList.remove('editing'); }
+    hideQuizFloat();
+    qCards = [];
+    moduleHeads().forEach(ensureModuleId);
+    const save = noteScroll.querySelector('.note-save span');
+    if (save && slot.savedAt) {
+      save.textContent = '保存于 ' + slot.savedAt;
+      slot.html = noteScroll.innerHTML;
+    }
+    noteScroll.scrollTop = 0;
+  }
+  function applySlotToMyNote(tplKey){
+    try {
+      const slot = noteSlots[tplKey];
+      if (!slot || !slot.generated) return;
+      const label = NOTE_TPL_LABELS[tplKey] || '图文笔记';
+      const sections = (slot.sections && slot.sections.length) ? slot.sections : (NOTE_SLOT_SECTIONS[tplKey] || NOTE_SLOT_SECTIONS.rich);
+      const preview = slot.preview || NOTE_SLOT_PREVIEWS[tplKey] || '';
+      if (!videoNoteId || !NOTES_DATA[videoNoteId]) videoNoteId = 'video_ai_' + Date.now();
+      NOTES_DATA[videoNoteId] = {
+        id: videoNoteId, group: 'quanke', title: '全科主治 · 类风湿关节炎 AI ' + label,
+        tag: 'AI 笔记', tagCls: 'ai',
+        meta: '中级职称 · 全科主治（301） · AI 生成 · 刚刚',
+        preview: NOTE_SLOT_PREVIEWS[tplKey] || preview,
+        time: 'AI 生成于 刚刚',
+        sections
+      };
+      if (typeof renderMyNotes === 'function') renderMyNotes();
+      if (typeof MYN_AI_NOTE !== 'undefined') {
+        MYN_AI_NOTE.title = '1、类风湿关节炎_笔记';
+        MYN_AI_NOTE.source = '2027中级职称金题演练班 · 风湿疾病 · 类风湿关节炎';
+        MYN_AI_NOTE.template = label;
+        MYN_AI_NOTE.updated = slot.updated || '更新于 刚刚';
+        MYN_AI_NOTE.time = slot.time || (typeof formatMynTime === 'function' ? formatMynTime(new Date()) : '');
+        MYN_AI_NOTE.preview = preview;
+        MYN_AI_NOTE.sections = sections;
+        if (typeof renderMynNotesView === 'function') renderMynNotesView(true);
+      }
+    } catch(e) {}
+  }
   let noteEditing = false;
   let activeQuizModule = null;
   let quizBusy = false;
@@ -2779,18 +2877,23 @@
     const save = document.querySelector('.note-save span');
     if (save) save.textContent = `保存于 ${hh}:${mm}`;
     showToast('笔记已保存');
-    // 同步课程笔记的最新内容到「我的笔记 → 课程 → 全科主治301 → AI笔记」
     try {
-      if (typeof MYN_AI_NOTE !== 'undefined' && noteGenerated && noteScroll) {
+      if (currentNoteTpl && noteSlots[currentNoteTpl] && noteSlots[currentNoteTpl].generated && noteScroll) {
+        const slot = noteSlots[currentNoteTpl];
+        // 只保存当前模板的内容快照；其他模板的独立内容不受影响
+        slot.html = noteScroll.innerHTML;
+        slot.savedAt = `${hh}:${mm}`;
+        slot.updated = '更新于 ' + hh + ':' + mm;
+        if (typeof formatMynTime === 'function') slot.time = formatMynTime(now);
         const raw = noteScroll.innerText.replace(/\s+/g, ' ').trim();
-        if (raw) MYN_AI_NOTE.preview = raw.slice(0, 180);
-        MYN_AI_NOTE.updated = '更新于 ' + hh + ':' + mm;
-        if (typeof formatMynTime === 'function') MYN_AI_NOTE.time = formatMynTime(now);
+        if (raw) slot.preview = raw.slice(0, 180);
         if (typeof extractMynSectionsFromNote === 'function') {
           const secs = extractMynSectionsFromNote();
-          if (secs && secs.length) MYN_AI_NOTE.sections = secs;
+          if (secs && secs.length) slot.sections = secs;
         }
-        if (typeof renderMynNotesView === 'function') renderMynNotesView(true);
+        // 最近一次编辑的模板 = 当前模板；同步到我的笔记
+        lastNoteTpl = currentNoteTpl;
+        applySlotToMyNote(currentNoteTpl);
       }
     } catch(e) {}
   }
@@ -2805,9 +2908,9 @@
     videoNoteId = null;
     noteEditing = false;
     qCards = [];
-    // 切换章节后恢复「AI 笔记」入口（首次进入模板页时该入口位于隐藏的正文工具行内）
+    resetNoteSlots();
     const aiChip = document.querySelector('.ai-chip[data-ai="note"]');
-    if (aiChip) aiChip.style.display = '';
+    if (aiChip) { aiChip.style.display = ''; aiChip.title = 'AI 笔记'; }
     if (noteScroll) {
       noteScroll.innerHTML = '';
       noteScroll.setAttribute('contenteditable', 'false');
@@ -2867,19 +2970,28 @@
     document.querySelectorAll('#ai-note .tpl').forEach(t => t.classList.remove('on'));
     el.classList.add('on');
     tplPreview.innerHTML = TPL_PREVIEW[el.dataset.tpl] || TPL_PREVIEW.rich;
+    updateTplActionState(el.dataset.tpl);
   }
   document.querySelectorAll('#ai-note .tpl').forEach(t => {
     t.addEventListener('click', () => selectTpl(t));
   });
   if (tplPreview) tplPreview.innerHTML = TPL_PREVIEW.rich;
 
-  // 生成笔记（按模板生成一次；模板选定后不可更改、不可重新生成）
+  // 生成 / 切换笔记模板：三个模板各自独立生成与编辑，内容互不同步
   const genNoteBtn = document.getElementById('genNoteBtn');
   genNoteBtn.addEventListener('click', () => {
-    if (genNoteBtn.disabled || noteGenerated) return;
+    if (genNoteBtn.disabled) return;
     const sel = document.querySelector('#ai-note .tpl.on');
     const tplKey = sel ? sel.dataset.tpl : 'rich';
     const name = sel ? sel.querySelector('.tpl-name').textContent : '图文笔记';
+    const existing = noteSlots[tplKey];
+    if (existing && existing.generated) {
+      // 该模板已生成：直接切换到该模板自己的笔记内容
+      closeAI();
+      showNoteSlot(tplKey);
+      showToast('已切换到' + (NOTE_TPL_LABELS[tplKey] || name));
+      return;
+    }
     genNoteBtn.disabled = true;
     genNoteBtn.textContent = '生成中…';
     document.getElementById('genTimeTip').textContent = '正在生成，约需 0-4 分钟';
@@ -2887,75 +2999,26 @@
     setTimeout(() => {
       hideLoading();
       genNoteBtn.disabled = false;
-      genNoteBtn.textContent = '生成该笔记';
       document.getElementById('genTimeTip').textContent = '大约需要 0-4 分钟';
       closeAI();
-      const wasGenerated = noteGenerated;
-      noteGenerated = true;
-      currentNoteTpl = tplKey;
-      // 模板选定并生成后不可更改 / 重新生成：隐藏工具行「AI 笔记」入口
-      document.querySelectorAll('.ai-chip[data-ai="note"]').forEach(c => { c.style.display = 'none'; });
-      // 展示生成后的笔记内容（按模板切换 HTML）
-      const wrap = document.getElementById('noteContentWrap');
-      if (wrap) wrap.classList.add('show');
-      noteScroll.innerHTML = NOTE_TPL_HTML[tplKey] || NOTE_ORIGINAL_HTML;
-      noteEditing = false;
-      noteScroll.setAttribute('contenteditable', 'false');
-      if (editLbl) editLbl.textContent = '编辑';
-      editBtn.classList.remove('on');
-      editBtn.classList.remove('editing');
-      hideQuizFloat();
-      qCards = [];
-      moduleHeads().forEach(ensureModuleId);
+      const baseHtml = NOTE_TPL_HTML[tplKey] || NOTE_ORIGINAL_HTML;
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
-      const save = noteScroll.querySelector('.note-save span');
-      if (save) save.textContent = `保存于 ${hh}:${mm}`;
-      // 同步保存到「我的笔记」的全科主治专业（首次新增，之后更新同一篇）
-      try {
-        const labels = { rich: '图文笔记', outline: '大纲笔记', text: '文稿笔记' };
-        const previewMap = {
-          rich: '<b>一、风湿疾病开篇</b> 1. 发病机制总览：APC 呈递抗原激活 CD4⁺ T 细胞，TNF-α、IL-6 驱动滑膜炎症。',
-          outline: '<b>一、类风湿关节炎</b> 病因与机制 → 病理 → 临床 → 诊断治疗（大纲速览）。',
-          text: '<b>课堂重点摘录</b> 类风湿关节炎本质是自身免疫性滑膜炎，APC 提呈抗原激活 CD4⁺ T 细胞……'
-        };
-        const sectionsMap = {
-          rich: [
-            { h: '一、风湿疾病开篇', ts: '00:00', body: ['核心机制：APC 呈递抗原激活 CD4⁺ T 细胞，TNF-α、IL-6 驱动滑膜炎症。', '病理结果：滑膜增生形成血管翳，侵蚀软骨与骨。'] },
-            { h: '二、临床表现', ts: '06:20', body: ['关节表现：对称性小关节肿痛，晨僵 ≥ 1 小时。', '晚期畸形：天鹅颈、纽扣花、尺偏畸形。'] }
-          ],
-          outline: [
-            { h: '一、类风湿关节炎', ts: '00:00', body: ['病因与发病机制：HLA-DRB1、吸烟、感染。', '病理：滑膜炎 → 血管翳 → 软骨与骨破坏。', '临床：对称性小关节肿痛，晨僵 ≥ 1 小时。'] },
-            { h: '二、诊断与治疗', ts: '15:30', body: ['RF 敏感性高，抗 CCP 抗体特异性约 95%。', '2010 ACR/EULAR ≥ 6 分；MTX 锚定治疗。'] }
-          ],
-          text: [
-            { h: '课堂重点摘录', ts: '00:00', body: ['类风湿关节炎本质是自身免疫性滑膜炎。', 'MHC-Ⅱ 提呈抗原激活 CD4⁺ T 细胞，TNF-α、IL-1、IL-6 促炎。', '血管翳侵蚀软骨与骨；RF 敏感性高，抗 CCP 特异性约 95%。'] }
-          ]
-        };
-        if (!videoNoteId || !NOTES_DATA[videoNoteId]) videoNoteId = 'video_ai_' + Date.now();
-        NOTES_DATA[videoNoteId] = {
-          id: videoNoteId, group: 'quanke', title: '全科主治 · 类风湿关节炎 AI ' + (labels[tplKey] || name),
-          tag: 'AI 笔记', tagCls: 'ai',
-          meta: '中级职称 · 全科主治（301） · AI 生成 · 刚刚',
-          preview: previewMap[tplKey] || previewMap.rich,
-          time: 'AI 生成于 刚刚',
-          sections: sectionsMap[tplKey] || sectionsMap.rich
-        };
-        renderMyNotes();
-        // 同步到我的笔记 → 课程 → 全科主治301 的 AI 笔记
-        if (typeof MYN_AI_NOTE !== 'undefined') {
-          MYN_AI_NOTE.title = '1、类风湿关节炎_笔记';
-          MYN_AI_NOTE.source = '2027中级职称金题演练班 · 风湿疾病 · 类风湿关节炎';
-          MYN_AI_NOTE.template = labels[tplKey] || name;
-          MYN_AI_NOTE.updated = '更新于 刚刚';
-          MYN_AI_NOTE.time = formatMynTime(new Date());
-          MYN_AI_NOTE.preview = (NOTE_TPL_HTML[tplKey] || NOTE_ORIGINAL_HTML).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
-          MYN_AI_NOTE.sections = sectionsMap[tplKey] || sectionsMap.rich;
-          if (typeof renderMynNotesView === 'function') renderMynNotesView(true);
-        }
-      } catch(e) {}
-      if (wasGenerated) showToast('笔记已按新模板重新生成');
+      const plain = baseHtml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      const slot = noteSlots[tplKey] || makeNoteSlot();
+      slot.generated = true;
+      slot.html = baseHtml;
+      slot.savedAt = hh + ':' + mm;
+      slot.time = (typeof formatMynTime === 'function') ? formatMynTime(now) : '';
+      slot.updated = '更新于 ' + hh + ':' + mm;
+      slot.preview = plain.slice(0, 160);
+      slot.sections = JSON.parse(JSON.stringify(NOTE_SLOT_SECTIONS[tplKey] || NOTE_SLOT_SECTIONS.rich));
+      noteSlots[tplKey] = slot;
+      noteGenerated = true;
+      lastNoteTpl = tplKey;
+      showNoteSlot(tplKey);
+      applySlotToMyNote(tplKey);
     }, 1500);
   });
 
@@ -3788,32 +3851,24 @@
       </div>
     </div>`;
   }
-  // 回看：回到当前视频小节，并直接展示该 AI 笔记内容（回看即详情）
+  // 回看：回到当前视频小节，并直接展示该 AI 笔记内容（回看即详情；按最近编辑的模板恢复）
   function openReplayFromMynAi(){
     const tplLabel = MYN_AI_NOTE.template || '图文笔记';
     const tplKey = tplLabel.includes('大纲') ? 'outline' : (tplLabel.includes('文稿') ? 'text' : 'rich');
     openChapter('风湿疾病', '01:33:22');
     try {
-      noteGenerated = true;
-      currentNoteTpl = tplKey;
-      document.querySelectorAll('.ai-chip[data-ai="note"]').forEach(c => { c.style.display = 'none'; });
-      const wrap = document.getElementById('noteContentWrap');
-      const empty = document.getElementById('noteEmptyEntry');
-      if (empty) empty.style.display = 'none';
-      if (wrap) wrap.classList.add('show');
-      noteScroll.innerHTML = NOTE_TPL_HTML[tplKey] || NOTE_ORIGINAL_HTML;
-      noteEditing = false;
-      noteScroll.setAttribute('contenteditable', 'false');
-      if (editLbl) editLbl.textContent = '编辑';
-      if (editBtn) { editBtn.classList.remove('on'); editBtn.classList.remove('editing'); }
-      hideQuizFloat();
-      qCards = [];
-      moduleHeads().forEach(ensureModuleId);
-      const timeEl = noteScroll.querySelector('.note-save span');
-      if (timeEl) {
-        const m = String(MYN_AI_NOTE.time || '').match(/\d{4}-\d{2}-\d{2}\s+(\d{2}:\d{2})/);
-        timeEl.textContent = '保存于 ' + (m ? m[1] : '14:16');
-      }
+      resetNoteSlots();
+      const m = String(MYN_AI_NOTE.time || '').match(/\d{4}-\d{2}-\d{2}\s+(\d{2}:\d{2})/);
+      const slot = noteSlots[tplKey];
+      slot.generated = true;
+      slot.html = NOTE_TPL_HTML[tplKey] || NOTE_ORIGINAL_HTML;
+      slot.savedAt = m ? m[1] : '14:16';
+      slot.time = MYN_AI_NOTE.time || (typeof formatMynTime === 'function' ? formatMynTime(new Date()) : '');
+      slot.updated = MYN_AI_NOTE.updated || '更新于 刚刚';
+      slot.preview = MYN_AI_NOTE.preview || NOTE_SLOT_PREVIEWS[tplKey] || '';
+      slot.sections = MYN_AI_NOTE.sections || null;
+      lastNoteTpl = tplKey;
+      showNoteSlot(tplKey);
       switchTab('note');
     } catch(e) {}
   }
@@ -4753,16 +4808,16 @@
   Object.assign(PRD_V4, {
     'sheet-note': `
       <h4>一、功能概述</h4>
-      <p>本节「AI 笔记」是视频学习页的核心学习工具：支持边看视频边阅读笔记、编辑并自动保存、选择模板生成 AI 笔记（模板选定后不可更改、不可重新生成）、在编辑态按模块插入 AI 题、导出 PDF、分享到微信好友 / 朋友圈 / QQ。笔记内容与「我的笔记 → 课程 → 全科主治301 → AI 笔记」双向同步。</p>
+      <p>本节「AI 笔记」是视频学习页的核心学习工具：支持边看视频边阅读笔记、编辑并自动保存、按模板生成 AI 笔记（每个用户拥有图文 / 大纲 / 文稿三个模板，三个模板可分别生成并独立编辑保存，模板之间的编辑内容互不同步）、在编辑态按模块插入 AI 题、导出 PDF、分享到微信好友 / 朋友圈 / QQ。笔记内容与「我的笔记 → 课程 → 全科主治301 → AI 笔记」双向同步。</p>
       <h4>二、页面结构与状态</h4>
       <table>
         <tr><th>状态 / 区域</th><th>说明</th></tr>
-        <tr><td><b>未生成 · 选择模板态</b></td><td>进入笔记 Tab 且未生成笔记时，直接展示模板选择页，不再展示「AI 笔记」空态引导页与「生成笔记」入口。内容为：标题「AI 笔记模板选择」、三个模板卡片（图文 / 大纲 / 文稿）、模板预览、主按钮「生成该笔记」；按钮下方依次显示小字提示「大约需要 0-4 分钟」与「选择模板后不可更改，生成后不可重新生成」。未生成时模板页不显示关闭按钮，用户直接选模板并生成笔记。</td></tr>
-        <tr><td><b>已生成态</b></td><td>自上而下：工具行 → 标题行 → 正文滚动区 → 底部保存时间「保存于 HH:MM」。</td></tr>
-        <tr><td><b>工具行</b></td><td>右侧展示「导出」「分享」按钮；不展示「AI 出题」入口。左侧「AI 笔记」入口仅在生成前的模板选择流程中使用：笔记生成完成后隐藏，不支持再次进入模板页或重新生成。</td></tr>
+        <tr><td><b>未生成 · 选择模板态</b></td><td>进入笔记 Tab 且三个模板均未生成过时，直接展示模板选择页，不再展示「AI 笔记」空态引导页与「生成笔记」入口。内容为：标题「AI 笔记模板选择」、三个模板卡片（图文 / 大纲 / 文稿）、模板预览、主按钮「生成该笔记」；按钮下方依次显示小字提示「大约需要 0-4 分钟」与「每个模板可分别生成并独立编辑，内容互不同步」。未生成时模板页不显示关闭按钮，用户直接选模板并生成笔记。</td></tr>
+        <tr><td><b>已生成态</b></td><td>再次进入笔记 Tab（或重新打开弹层）时，直接展示最近一次生成 / 编辑的笔记模板内容：自上而下为工具行 → 标题行 → 正文滚动区 → 底部保存时间「保存于 HH:MM」；不再默认显示模板选择页。</td></tr>
+        <tr><td><b>工具行</b></td><td>左侧「AI 笔记」入口在生成前后均显示；右侧依次为「导出」「分享」按钮；不展示「AI 出题」入口。点击「AI 笔记」→ 打开模板切换页，可切换 / 生成三个模板。</td></tr>
         <tr><td><b>标题行</b></td><td>左侧笔记标题（小节名 + 「_笔记」，带序号，如「1、类风湿关节炎_笔记」）；右侧「编辑」按钮。</td></tr>
         <tr><td><b>正文区</b></td><td>按大标题（如「一、风湿疾病开篇」「二、临床表现」）划分模块，包含小标题、时间戳、课件截图、要点列表及已插入的 AI 题卡。</td></tr>
-        <tr><td><b>AI 笔记模板页</b></td><td>标题为「AI 笔记模板选择」；提供图文笔记 / 大纲笔记 / 文稿笔记三个模板卡片与示例预览；主按钮「生成该笔记」，按钮下方小字提示「选择模板后不可更改，生成后不可重新生成」。模板页仅在笔记生成前存在（为笔记页默认内容），不显示关闭按钮；生成完成后不再提供模板页入口。</td></tr>
+        <tr><td><b>AI 笔记模板页</b></td><td>未生成过任何模板时标题为「AI 笔记模板选择」（笔记页默认内容，不显示关闭按钮）；生成过任意模板后点击工具行「AI 笔记」进入时，标题为「AI 笔记 · 切换模板」，显示关闭按钮可返回当前笔记正文。提供图文笔记 / 大纲笔记 / 文稿笔记三个模板卡片与示例预览；已生成过的模板卡片左上角显示绿色「已生成」角标。底部主按钮根据当前选中模板状态变化：已生成模板显示「查看该模板」，未生成模板显示「生成该笔记」，按钮下方小字提示「每个模板可分别生成并独立编辑，内容互不同步」。</td></tr>
       </table>
       <h4>三、字段、文案与取值规则</h4>
       <table>
@@ -4770,10 +4825,10 @@
         <tr><td><b>笔记标题</b></td><td>取视频小节名称 + 后缀「_笔记」；「1、」为小节序号。示例：「1、类风湿关节炎_笔记」。</td></tr>
         <tr><td><b>编辑按钮</b></td><td>未编辑时显示「编辑」；进入编辑态后按钮隐藏，不提供「保存」「完成」按钮。失焦自动保存后重新显示。</td></tr>
         <tr><td><b>三个模板</b></td><td>固定为：图文笔记（知识点文字搭配重点课件）、大纲笔记（思维导图搭配简练大纲）、文稿笔记（纯文字，提取讲课重点内容）。默认模板：图文笔记。</td></tr>
-        <tr><td><b>生成按钮</b></td><td>进入页面直接展示模板选择页，无需先点击「生成笔记」；按钮文案固定为「生成该笔记」；生成中按钮禁用并显示「生成中…」；页面提示「笔记生成中…」。按钮下方小字提示「选择模板后不可更改，生成后不可重新生成」。完成后关闭模板页并渲染笔记内容、更新保存时间，同时隐藏「AI 笔记」入口。</td></tr>
+        <tr><td><b>生成 / 查看按钮</b></td><td>进入页面未生成过时直接展示模板选择页，无需先点击「生成笔记」。选中未生成模板：按钮为「生成该笔记」，点击后生成中按钮禁用并显示「生成中…」，页面提示「笔记生成中…」，完成后关闭模板页并渲染该模板内容、更新该模板保存时间；选中已生成模板：按钮为「查看该模板」，点击后切换到该模板自己的笔记内容（不重新生成、不覆盖原内容）。按钮下方小字提示「每个模板可分别生成并独立编辑，内容互不同步」。</td></tr>
         <tr><td><b>知识点强化按钮（原「AI 插题」）</b></td><td>仅编辑态且光标位于某个模块内时，在光标外侧悬浮显示「＋ 知识点强化」；右侧计数「N/6」= 当前模块内 AI 题卡数 / 单模块上限 6。仅文案调整为「知识点强化」，生成题卡与插入功能不变。</td></tr>
         <tr><td><b>题卡</b></td><td>包含题干、A–D 选项、答案、解析；操作：放弃 / 重新生成 / 复制 / 插入。插入后显示「✓ 已插入笔记」与「删除」。</td></tr>
-        <tr><td><b>保存时间</b></td><td>格式「保存于 HH:MM」；生成、重新生成、自动保存、回看加载时更新。</td></tr>
+        <tr><td><b>保存时间</b></td><td>格式「保存于 HH:MM」；每个模板各自独立记录并展示自己的保存时间；生成该模板、该模板自动保存时更新，回看加载时按该模板记录展示。</td></tr>
         <tr><td><b>保存提示</b></td><td>编辑态光标移出笔记时自动保存，提示「笔记已保存」，同步更新保存时间与编辑按钮显隐。</td></tr>
         <tr><td><b>导出提示</b></td><td>点击「导出」→ 提示「正在导出 PDF…」→ 约 1.2s 后提示「已导出pdf，可在手机文件内查看」；不提供格式选择。</td></tr>
         <tr><td><b>分享面板</b></td><td>标题「分享笔记」，展示三个渠道：微信好友 / 朋友圈 / QQ；面板顶部展示笔记标题。</td></tr>
@@ -4786,7 +4841,8 @@
       <h4>四、交互流程</h4>
       <ol>
         <li><b>首次生成笔记</b>：进入笔记 Tab → 未生成时直接展示模板选择页（无「AI 笔记」空态引导、「生成笔记」按钮这一步，模板页无关闭按钮）→ 选择图文 / 大纲 / 文稿模板 → 点「生成该笔记」→ 显示「笔记生成中…」→ 完成后渲染所选模板内容、更新保存时间，并同步生成「我的笔记 → 课程 → 全科主治301 → AI 笔记」数据。</li>
-        <li><b>模板锁定</b>：模板仅在生成前可选；点击「生成该笔记」并生成完成后，模板与笔记内容确定，不可修改模板、不可重新生成；工具行「AI 笔记」按钮隐藏，不再提供模板页入口。</li>
+        <li><b>三模板独立与切换</b>：每个用户拥有图文 / 大纲 / 文稿三个模板，可分别生成对应内容；模板之间的编辑数据不同步，各自修改、各自保存（保存当前模板的 HTML 快照与保存时间，不影响其他模板）。点击工具行「AI 笔记」→ 进入模板切换页 → 选择已生成模板点「查看该模板」切换到该模板的独立内容；选择未生成模板点「生成该笔记」生成该模板内容；切换模板不改变其他模板已编辑内容。</li>
+        <li><b>最近编辑模板回显</b>：生成过任意模板后，再次进入笔记页 / 重新打开学习工具弹层时，直接展示最近一次生成或编辑的模板内容；在当前弹层内点击其他模板仅切换查看，不视为编辑，直到该模板发生编辑并自动保存才更新「最近编辑模板」。</li>
         <li><b>阅读与定位</b>：点击时间戳或课件截图 → 视频跳到对应时间点，弹层不关闭。</li>
         <li><b>编辑与自动保存</b>：点「编辑」→ 正文变为可编辑（仅支持文字修改），编辑按钮隐藏；光标移出笔记 → 自动保存并提示「笔记已保存」，更新「保存于 HH:MM」，编辑按钮恢复显示；同时同步更新我的笔记中该 AI 笔记的章节内容、摘要与时间。</li>
         <li><b>落点式知识点强化（原「AI 插题」）</b>：编辑态将光标置于目标大模块内任意位置（大标题、小标题或正文）→ 光标外出现「＋ 知识点强化」→ 点击 → 显示「题目生成中…」→ 生成 1–3 道题并插入到该大模块底部（下一个大标题之前）。例：在「一、风湿疾病开篇」下任意位置点击知识点强化，题卡显示在「一、风湿疾病开篇」模块末尾、「二、临床表现」大标题之前。</li>
@@ -4802,8 +4858,8 @@
         <li><b>删除二次确认</b>：已插入题卡的「删除」为危险操作，点击后弹出二次确认弹窗，只显示主标题「确认删除吗？」与按钮「取消」「确认删除」（无副标题说明）。点「取消」或点击遮罩关闭弹窗、保留题卡；仅点「确认删除」才真正移除题卡、减少该模块 AI 题数并提示「已删除本题，可继续生成」。</li>
         <li><b>模块互不影响</b>：各模块独立计数，切换光标所在模块时悬浮按钮计数随模块切换；切换章节清空本节题卡、计数归零。</li>
         <li><b>编辑范围</b>：只支持文字修改，不提供加粗、颜色等格式工具；题卡不可编辑，避免误改；无「保存 / 完成」按钮，统一失焦自动保存。</li>
-        <li><b>模板与内容</b>：三个模板对应三套内容结构（图文 / 大纲 / 文稿），默认选中图文笔记；模板一经生成不可更改、不可重新生成；生成后同步更新我的笔记中的模板标识，并隐藏工具行「AI 笔记」入口。</li>
-        <li><b>与我的笔记同步</b>：视频页生成笔记、编辑自动保存时，均更新「我的笔记 → 课程 → 全科主治301 → AI 笔记」的标题、所在小节、模板、时间（YYYY-MM-DD HH:mm:ss）、章节内容与摘要；我的笔记中的「回看」回到本节并展示对应模板的笔记。</li>
+        <li><b>模板与内容</b>：三个模板对应三套基础内容结构（图文 / 大纲 / 文稿），默认选中图文笔记；每个模板可各自生成一次基础内容并独立编辑；模板之间编辑数据不同步、互不覆盖；工具行「AI 笔记」入口始终保留，用于切换 / 生成模板。</li>
+        <li><b>与我的笔记同步</b>：生成某个模板、编辑并自动保存当前模板时，更新「我的笔记 → 课程 → 全科主治301 → AI 笔记」为该模板的标题、所在小节、模板标识、时间（YYYY-MM-DD HH:mm:ss）、章节内容与摘要；仅同步最近一次生成 / 编辑的模板，其他模板的独立内容不受影响；我的笔记中的「回看」回到本节并展示对应模板的笔记。</li>
         <li><b>导出与分享</b>：导出文案固定为上述两步提示；分享前必须同步最新笔记数据，确保被分享人看到的是当前版本；分享交互与「我的笔记」中的 AI 笔记卡片一致。</li>
       </ol>
       <h4>六、异常与边界</h4>
@@ -4819,8 +4875,9 @@
       </ul>
       <h4>七、数据与联动（开发说明）</h4>
       <ul>
-        <li><b>模板内容</b>：三套模板 HTML 分别对应 rich（图文）/ outline（大纲）/ text（文稿），生成时替换 #noteScroll 内容并重置 qCards、模块 ID、插入态与编辑态；模板生成后锁定，不提供再次生成入口。</li>
-        <li><b>同步字段</b>：生成 / 自动保存时写入 MYN_AI_NOTE：title、source（课程 · 章节 · 小节）、template（图文笔记 / 大纲笔记 / 文稿笔记）、time（formatMynTime(new Date())，格式 YYYY-MM-DD HH:mm:ss）、updated、sections（[{ts,h,body[]}]）、preview（正文纯文本摘要）。</li>
+        <li><b>模板内容与独立数据</b>：三套模板 HTML 分别对应 rich（图文）/ outline（大纲）/ text（文稿）。独立数据模型 noteSlots = { rich, outline, text }，每个模板槽位保存 { generated, html（编辑后的内容快照）, savedAt, time, updated, preview, sections }；currentNoteTpl = 当前查看 / 编辑模板，lastNoteTpl = 最近一次生成 / 编辑的模板。生成时写入对应槽位并渲染 #noteScroll；编辑自动保存只回写当前槽位；切换模板时读取目标槽位 html 渲染，互不覆盖。</li>
+        <li><b>入口与切换</b>：switchTab('note') 时若 noteGenerated=false 则 openAI('note') 显示模板选择页；openSheet('note') 时若已有生成记录则 showNoteSlot(lastNoteTpl) 显示最近一次编辑模板；点击工具行「AI 笔记」调用 openAI('note')，已生成过时标题为「AI 笔记 · 切换模板」并展示关闭按钮。</li>
+        <li><b>同步字段</b>：生成某个模板 / 当前模板自动保存时，通过 applySlotToMyNote(tplKey) 写入 MYN_AI_NOTE：title、source（课程 · 章节 · 小节）、template（图文笔记 / 大纲笔记 / 文稿笔记）、time（formatMynTime(new Date())，格式 YYYY-MM-DD HH:mm:ss）、updated、sections（[{ts,h,body[]}]）、preview（正文纯文本摘要），并同步 NOTES_DATA[videoNoteId]。</li>
         <li><b>分享数据</b>：分享前调用 syncMynAiNoteData() 将 MYN_AI_NOTE 写入 NOTES_DATA['ai301']，分享面板与小程序查看页均读取该数据源。</li>
         <li><b>回看模板映射</b>：template 文案包含「大纲」→ outline，包含「文稿」→ text，否则 rich；从我的笔记点「回看」时按该映射渲染笔记并定位到对应视频小节。</li>
         <li><b>知识点强化 DOM 规则</b>：模块以大标题 .note-section 为分界；插入位置为下一个 .note-section 或 .note-save 之前；题卡插入后按模块 DOM 统计数量以计算 N/6 与上限。文案调整仅替换按钮文字为「知识点强化」，不改动插题逻辑。</li>
@@ -4829,8 +4886,10 @@
       </ul>
       <h4>八、验收标准</h4>
       <ol>
-        <li>进入笔记 Tab 且未生成笔记时，直接显示模板选择页（不出现「AI 笔记」空态引导页与「生成笔记」按钮，模板页无关闭按钮）；「生成该笔记」按钮下方显示小字「选择模板后不可更改，生成后不可重新生成」；完成模板选择并生成后展示对应模板内容，保存时间更新，「我的笔记 → 课程 → 全科主治301 → AI 笔记」同步生成。</li>
-        <li>生成完成后工具行左侧「AI 笔记」按钮隐藏，仅保留右侧「导出」「分享」，无法再次进入模板页或重新生成笔记；切换章节后恢复模板选择页与生成流程。</li>
+        <li>进入笔记 Tab 且三个模板均未生成过时，直接显示模板选择页（不出现「AI 笔记」空态引导页与「生成笔记」按钮，模板页无关闭按钮）；「生成该笔记」按钮下方显示小字「每个模板可分别生成并独立编辑，内容互不同步」；选择模板并生成后展示对应模板内容，保存时间更新，「我的笔记 → 课程 → 全科主治301 → AI 笔记」同步生成。</li>
+        <li>生成完成后工具行左侧「AI 笔记」按钮保持显示，右侧为「导出」「分享」；关闭并重新进入笔记页时直接展示最近一次编辑的模板内容，不再显示模板选择页。</li>
+        <li>点击「AI 笔记」进入「AI 笔记 · 切换模板」页：已生成模板带「已生成」角标且选中时按钮为「查看该模板」，未生成模板选中时按钮为「生成该笔记」。点击「查看该模板」切换到该模板独立内容；点击「生成该笔记」生成该模板内容。</li>
+        <li>分别在两个模板中编辑并自动保存后，来回切换两个模板：各自显示各自修改后的内容（内容不同步、互不覆盖），保存时间各自独立；重新打开弹层显示最近一次编辑的那个模板。</li>
         <li>工具行左侧为「AI 笔记」，右侧为「导出」「分享」，不显示「AI 出题」入口。</li>
         <li>点「编辑」→ 编辑按钮隐藏、无保存 / 完成按钮；光标移出 → 提示「笔记已保存」、保存时间更新、编辑按钮恢复显示。</li>
         <li>编辑态光标放在「一、风湿疾病开篇」内任意位置 → 出现「＋ 知识点强化」（原「AI 插题」）；点击后题卡插入到该模块底部（「二、临床表现」之前）；同一模块累计到 6 道后置灰并提示上限；删除 1 道后可继续生成。</li>
@@ -5014,7 +5073,7 @@
       </ol>
       <h4>五、业务规则</h4>
       <ul>
-        <li><b>数据实时同步</b>：视频学习页生成 AI 笔记、编辑后自动保存时，同步更新我的笔记中的 AI 笔记标题、所在小节、模板、时间、章节内容与摘要；我的笔记卡片上的时间随之更新为最新时间（YYYY-MM-DD HH:mm:ss）。模板生成后不可更改 / 不可重新生成。</li>
+        <li><b>数据实时同步</b>：视频学习页生成 AI 笔记、编辑后自动保存时，同步更新我的笔记中的 AI 笔记标题、所在小节、模板、时间、章节内容与摘要；我的笔记卡片上的时间随之更新为最新时间（YYYY-MM-DD HH:mm:ss）。三个模板各自独立生成与保存，模板间编辑内容互不同步；我的笔记展示最近一次生成 / 编辑的模板内容。</li>
         <li><b>回看即详情</b>：我的笔记不再提供独立的 AI 笔记详情页；回看直接进入对应视频小节并展示笔记内容。</li>
         <li><b>分享一致性</b>：分享前先同步当前 AI 笔记数据；微信好友与朋友圈最终进入同一个小程序全屏页，均需点击「查看笔记」并授权手机号后才能查看完整内容；QQ 仅提示分享成功（原型）。</li>
         <li><b>小程序查看页状态</b>：打开时默认展示固定海报与底部「查看笔记」，授权弹层隐藏；未授权不可查看完整内容；关闭后重新打开恢复初始海报态。</li>
@@ -5129,7 +5188,7 @@
 
   function prdStoreKey(k) {
     // 学习页 / 课程页沿用用户之前保存的旧 key，避免覆盖已有编辑
-    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd41:' + k;
+    return (k === 'learning' || k === 'course') ? 'prd:' + k : 'prd42:' + k;
   }
 
   function persistPRD() {
