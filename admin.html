@@ -744,6 +744,10 @@ function bindUploads(root=document){
     inp.addEventListener('change', ()=>{
       const f = inp.files && inp.files[0];
       if (!f) { return; }
+      if (w.dataset.uploadKey === 'markdown') {
+        if (!/\.md$/i.test(f.name)) { toast('仅支持上传 .md 格式的 Markdown 文档', 'error'); inp.value = ''; return; }
+        if (f.size >= 100 * 1024 * 1024) { toast('文件大小需小于 100M', 'error'); inp.value = ''; return; }
+      }
       if (nm) { nm.textContent = f.name; nm.title = f.name; }
     });
   });
@@ -1130,8 +1134,7 @@ function makeSectionTestData(name, sort, pid, i){
     time: '2026-03-04 10:' + String(30 + i).padStart(2, '0') + ':16',
     files: {
       courseware: `课件-${name}.pdf`,
-      transcript: `口播稿-${name}.docx`,
-      handout: `讲义-${name}.pdf`
+      markdown: `Markdown文档-${name}.md`
     }
   };
 }
@@ -1155,8 +1158,7 @@ function createTestDirTree(pkg){
       service: '1', encrypt: '加密', teacher: '吃饭', time: '2026-03-04 10:40:16',
       files: {
         courseware: '课件-哈哈笑.pdf',
-        transcript: '口播稿-哈哈笑.docx',
-        handout: '讲义-哈哈笑.pdf'
+        markdown: 'Markdown文档-哈哈笑.md'
       }
     });
   }
@@ -1277,8 +1279,7 @@ function openVideoDirForm(title, node, onOk){
     <div class="el-form-item"><div class="el-form-item__label">加密音视频ID</div>
       <div class="el-form-item__content"><div class="el-input"><input id="vfVid" placeholder="请输入加密音视频ID" value="${esc(n.vid || '')}"></div></div></div>
     ${uploadFieldHtml('上传课件', '.doc,.docx,.pdf,.ppt,.jpg', '支持.doc .docx .pdf .ppt .jpg，小于20M', 'courseware', files.courseware || '')}
-    ${uploadFieldHtml('上传口播稿', '.doc,.docx,.pdf,.txt', '支持.doc .docx .pdf .txt；小于20M', 'transcript', files.transcript || '')}
-    ${uploadFieldHtml('上传讲义', '.doc,.docx,.pdf,.ppt', '支持.doc .docx .pdf .ppt；小于20M', 'handout', files.handout || '')}
+    ${uploadFieldHtml('上传Markdown文档', '.md,text/markdown', '仅支持 .md 格式（Markdown 文档），文件大小小于 100M', 'markdown', files.markdown || '')}
     <div class="el-form-item"><div class="el-form-item__label">显示时间</div>
       <div class="el-form-item__content"><div class="el-input"><input id="vfTime" placeholder="选择显示时间" value="${esc(n.time || formatNow())}"></div></div></div>`;
   const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
@@ -1921,9 +1922,13 @@ function ensureLibraryFiles(row){
     const safe = String(row.name || '小节').replace(/\s+/g, '');
     row.files = {
       courseware: `课件-${safe}-${row.sid}.pdf`,
-      transcript: `口播稿-${safe}-${row.sid}.docx`,
-      handout: `讲义-${safe}-${row.sid}.pdf`
+      markdown: `Markdown文档-${safe}-${row.sid}.md`
     };
+  } else if (!Object.prototype.hasOwnProperty.call(row.files, 'markdown')) {
+    // 兼容旧数据：原「口播稿 / 讲义」合并为单个「上传Markdown文档」
+    row.files.markdown = row.files.handout || row.files.transcript || '';
+    delete row.files.transcript;
+    delete row.files.handout;
   }
   return row.files;
 }
@@ -1941,8 +1946,7 @@ function openLibraryEdit(row){
     <div class="el-form-item"><div class="el-form-item__label">不加密视频ID</div><div class="el-form-item__content"><div class="el-input"><input placeholder="请输入视频ID"></div></div></div>
     <div class="el-form-item"><div class="el-form-item__label">视频时长</div><div class="el-form-item__content"><div class="form-readonly">${esc(row.dur)}</div></div></div>
     ${uploadFieldHtml('上传课件', '.doc,.docx,.pdf,.ppt,.jpg', '支持.doc .docx .pdf .ppt .jpg；小于20M', 'courseware', files.courseware || '')}
-    ${uploadFieldHtml('上传口播稿', '.doc,.docx,.pdf,.txt', '支持.doc .docx .pdf .txt；小于20M', 'transcript', files.transcript || '')}
-    ${uploadFieldHtml('上传讲义', '.doc,.docx,.pdf,.ppt', '支持.doc .docx .pdf .ppt；小于20M', 'handout', files.handout || '')}`;
+    ${uploadFieldHtml('上传Markdown文档', '.md,text/markdown', '仅支持 .md 格式（Markdown 文档），文件大小小于 100M', 'markdown', files.markdown || '')}`;
   const footer = `<button class="el-button" data-btn="cancel">取 消</button><button class="el-button el-button--primary" data-btn="ok">确定</button>`;
   openDialog({title:'编辑小节', width:440, body, footer, onMount(dlg, close){
     dlg.querySelector('[data-btn=cancel]').addEventListener('click', close);
@@ -1975,8 +1979,7 @@ function openLibraryView(row){
     ${staticPlain('不加密视频ID', '')}
     ${staticPlain('视频时长', row.dur)}
     ${staticPlain('上传课件', files.courseware || '-')}
-    ${staticPlain('上传口播稿', files.transcript || '-')}
-    ${staticPlain('上传讲义', files.handout || '-')}`;
+    ${staticPlain('上传Markdown文档', files.markdown || '-')}`;
   const footer = `<button class="el-button" data-btn="close">取 消</button>`;
   openDialog({title:'小节', width:440, body, footer, onMount(dlg, close){ dlg.querySelector('[data-btn=close]').addEventListener('click', close); }});
 }
